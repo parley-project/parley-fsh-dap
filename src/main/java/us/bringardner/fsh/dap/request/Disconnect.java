@@ -64,7 +64,15 @@ public class Disconnect extends AbstractDapRequest {
 		dap.send(response);
 		Debuggee debuggee = dap.getDebuggee();
 		if( debuggee != null ) {
-			debuggee.close();
+			if( debuggee.isHosted() && dap.getHost() != null ) {
+				// (as DAP says: an attached program goes on unless the debugger asks to end it)
+				if( terminateDebuggee != null && terminateDebuggee ) {
+					debuggee.terminate();
+				}
+				dap.getHost().release(dap);
+			} else {
+				debuggee.close();
+			}
 		}
 		dap.endSession();
 	}

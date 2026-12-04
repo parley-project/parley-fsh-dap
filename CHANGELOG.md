@@ -5,3 +5,11 @@
 First version: moved from the TestMBean sandbox (branch4). The data model, the adapter (initialize, launch,
 breakpoints, stepping, stack, scopes, variables, evaluate, setVariable, source) and `DapClient` /
 `AsyncDapClient`.
+
+### Added (2026-12-04: attach)
+
+- A script a host made (fshdb --listen) can be debugged: `Debuggee` can be made without a `launch` (`new Debuggee(settings, in, stdout, stderr)`),
+  with the host's console (what the script writes also goes to the debugger as `output` events), and `DebuggeeHost` holds it for
+  debuggers to `attach` to, one at a time, over its own listening socket. `disconnect` without `terminateDebuggee` leaves the script
+  running. `launch` on a host's adapter answers `useAttach` (1013), `attach` with nothing hosted `nothingToAttach` (1011) and a second
+  debugger `debuggerAttached` (1012). `configurationDone` starts a script the host did not start, and is just answered for one that runs.

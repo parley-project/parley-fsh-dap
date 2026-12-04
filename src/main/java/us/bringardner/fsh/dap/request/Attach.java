@@ -3,6 +3,9 @@ package us.bringardner.fsh.dap.request;
 import java.io.IOException;
 
 import us.bringardner.fsh.dap.base.AbstractDapRequest;
+import us.bringardner.fsh.dap.response.AttachResponse;
+import us.bringardner.fsh.dap.server.DapProcessor;
+import us.bringardner.fsh.dap.server.Debuggee;
 import us.bringardner.parley.net.server.ICommandProcessor;
 import us.bringardner.parley.net.server.IRequestContext;
 import java.util.Arrays;
@@ -48,7 +51,42 @@ public class Attach extends AbstractDapRequest {
 
 	@Override
 	public void execute(ICommandProcessor processor, IRequestContext context) throws IOException {
-		throw new UnsupportedOperationException(NAME + " is not implemented");
+		DapProcessor dap = dapProcessor(processor);
+		if( dap.getDebuggee() != null ) {
+			dap.sendError(DapProcessor.ERROR_ALREADY_LAUNCHED, "alreadyLaunched",
+					"A program is already launched or attached in this session.", true);
+			return;
+		}
+		us.bringardner.fsh.dap.server.DebuggeeHost host = dap.getHost();
+		if( host == null ) {
+			dap.sendError(DapProcessor.ERROR_NOTHING_TO_ATTACH, "nothingToAttach",
+					"This adapter has no program to attach to; launch one.", true);
+			return;
+		}
+		Object stopOnEntry = additionalProperties == null ? null : additionalProperties.get("stopOnEntry");
+		if( stopOnEntry != null && !(stopOnEntry instanceof Boolean) ) {
+			dap.sendError(DapProcessor.ERROR_INVALID_ARGUMENTS, "invalidArguments",
+					"attach: 'stopOnEntry' must be true or false.", true);
+			return;
+		}
+		Debuggee debuggee;
+		try {
+			debuggee = host.attach(dap);
+		} catch (IllegalStateException e) {
+			dap.sendError(DapProcessor.ERROR_DEBUGGER_ATTACHED, "debuggerAttached",
+					"Another debugger is attached to the program.", true);
+			return;
+		}
+		dap.setDebuggee(debuggee);
+		// (a program that is running can't be stopped at its entry: the setting is for one waiting to start)
+		if( stopOnEntry != null && !debuggee.isStarted() ) {
+			debuggee.stopOnEntry((Boolean) stopOnEntry);
+		}
+
+		AttachResponse response = new AttachResponse();
+		response.setRequest(this);
+		response.setSuccess(true);
+		dap.send(response);
 	}
 
 	public Object getRestart() {

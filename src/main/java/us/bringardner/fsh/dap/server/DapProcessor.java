@@ -18,7 +18,7 @@ import us.bringardner.parley.net.server.SessionLog;
 import us.bringardner.parley.net.server.IRequestContext;
 import us.bringardner.parley.net.server.StateMachine;
 
-public class DapProcessor extends AbstractCommandProcessor  {
+public class DapProcessor extends AbstractCommandProcessor implements DebuggeePeer {
 
 	private static final long serialVersionUID = 1L;
 
@@ -53,6 +53,7 @@ public class DapProcessor extends AbstractCommandProcessor  {
 	 * Sends a response or an event. It gets the next seq, and the seq and the write are under the
 	 * session's output lock, so messages from different threads go out in seq order.
 	 */
+	@Override
 	public void send(BaseMessage message) throws IOException {
 		ReentrantLock lock = getOutputLock();
 		lock.lock();
@@ -82,8 +83,23 @@ public class DapProcessor extends AbstractCommandProcessor  {
 	public static final int ERROR_ALREADY_STOPPED = 1008;
 	public static final int ERROR_CANNOT_EVALUATE = 1009;
 	public static final int ERROR_CANNOT_SET = 1010;
+	public static final int ERROR_NOTHING_TO_ATTACH = 1011;
+	public static final int ERROR_DEBUGGER_ATTACHED = 1012;
+	public static final int ERROR_USE_ATTACH = 1013;
 
 	private static final String DEBUGGEE = "debuggee";
+
+	// the host whose script a debugger can attach to; null when the adapter runs what `launch` asks for
+	private volatile DebuggeeHost host;
+
+	/** The host whose script `attach` binds to, or null if this adapter only launches. */
+	public DebuggeeHost getHost() {
+		return host;
+	}
+
+	public void setHost(DebuggeeHost host) {
+		this.host = host;
+	}
 
 	/** The script this session launched, or null before `launch`. */
 	public Debuggee getDebuggee() {
@@ -133,17 +149,34 @@ public class DapProcessor extends AbstractCommandProcessor  {
 		return debuggee;
 	}
 
+	/** True if the client counts columns from 1, as DAP says unless it asks for 0. */
+	@Override
+	public boolean columnsStartAt1() {
+		Initialize init = getInitialize();
+		return init == null || init.getColumnsStartAt1() == null || init.getColumnsStartAt1();
+	}
+
 	/** True if the client counts lines from 1, as DAP says unless it asks for 0. */
+	@Override
 	public boolean linesStartAt1() {
 		Initialize init = getInitialize();
 		return init == null || init.getLinesStartAt1() == null || init.getLinesStartAt1();
 	}
 
-	/** The connection is closing, whoever ended it: a script still running doesn't outlive it. */
+	/**
+	 * The connection is closing, whoever ended it. A script this session launched doesn't outlive
+	 * it; a script of the host goes on without the debugger.
+	 */
 	@Override
 	protected void sessionEnded() {
 		Debuggee debuggee = getDebuggee();
-		if( debuggee != null ) {
+		if( debuggee == null ) {
+			return;
+		}
+		DebuggeeHost h = host;
+		if( debuggee.isHosted() && h != null ) {
+			h.release(this);
+		} else {
 			debuggee.close();
 		}
 	}

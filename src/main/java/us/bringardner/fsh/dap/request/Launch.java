@@ -63,6 +63,11 @@ public class Launch extends AbstractDapRequest {
 	@Override
 	public void execute(ICommandProcessor processor, IRequestContext context) throws IOException {
 		DapProcessor dap = dapProcessor(processor);
+		if( dap.getHost() != null ) {
+			dap.sendError(DapProcessor.ERROR_USE_ATTACH, "useAttach",
+					"This adapter debugs a program that was started with it: attach to it.", true);
+			return;
+		}
 		if( dap.getDebuggee() != null ) {
 			dap.sendError(DapProcessor.ERROR_ALREADY_LAUNCHED, "alreadyLaunched",
 					"A program was already launched in this session.", true);

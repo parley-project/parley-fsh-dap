@@ -43,6 +43,14 @@ public class ConfigurationDone extends AbstractDapRequest {
 					"configurationDone needs a launch request first.", true);
 			return;
 		}
+		if( debuggee.isHosted() && debuggee.isStarted() ) {
+			// the host started it (or an earlier debugger's configurationDone did): nothing to start
+			ConfigurationDoneResponse running = new ConfigurationDoneResponse();
+			running.setRequest(this);
+			running.setSuccess(true);
+			dap.send(running);
+			return;
+		}
 		if( debuggee.isStarted() ) {
 			dap.sendError(DapProcessor.ERROR_ALREADY_STARTED, "alreadyStarted",
 					"The program was already started by an earlier configurationDone.", true);

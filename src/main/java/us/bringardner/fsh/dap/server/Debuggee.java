@@ -2,6 +2,8 @@ package us.bringardner.fsh.dap.server;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
@@ -14,7 +16,6 @@ import us.bringardner.fsh.ShellContext;
 import us.bringardner.fsh.dap.base.BaseMessage;
 import us.bringardner.fsh.dap.event.ExitedEvent;
 import us.bringardner.fsh.dap.event.OutputEvent;
-import us.bringardner.fsh.dap.request.Initialize;
 import us.bringardner.fsh.dap.event.StoppedEvent;
 import us.bringardner.fsh.dap.event.TerminatedEvent;
 import us.bringardner.fsh.dap.type.Source;
@@ -29,9 +30,16 @@ import us.bringardner.fsh.debug.ScriptRun;
  * breakpoints the client sets in between are in place before the first line runs) and ended by
  * the script, `terminate` or `disconnect`.
  * <p>
- * The script's console is its own: its stdout and stderr become `output` events and its stdin is
- * empty. When it ends, what is left of its output goes out, then `exited` with its exit code, then
- * `terminated`. After {@link #close()} (the client is going) no more events are sent.
+ * By default the script's console is its own: its stdout and stderr become `output` events and
+ * its stdin is empty. A host (fshdb) can give it the process's own console instead (see
+ * {@link #Debuggee(LaunchSettings, InputStream, PrintStream, PrintStream)}): the script reads and
+ * writes there, and what it writes is also copied to the debugger as `output` events. When it
+ * ends, what is left of its output goes out, then `exited` with its exit code, then `terminated`.
+ * After {@link #close()} (the client is going) no more events are sent.
+ * <p>
+ * A script a client launched belongs to its session and ends with it. A script a host made
+ * ({@link #isHosted()}) is run by the host, and a debugger can {@link #attach(DebuggeePeer)} to
+ * it and {@link #detach()} from it, one at a time; the script goes on when the debugger goes.
  */
 public class Debuggee implements ScriptRun.Listener, DebugSession.Listener {
 
@@ -43,14 +51,18 @@ public class Debuggee implements ScriptRun.Listener, DebugSession.Listener {
 
 	private static final System.Logger LOG = System.getLogger(Debuggee.class.getName());
 
-	private final DapProcessor dap;
+	// the debugger the events go to; null while none is attached
+	private volatile DebuggeePeer peer;
+	// made by a host and not by a launch: it outlives the debugger that attached to it
+	private final boolean hosted;
 	private final LaunchSettings settings;
 	private final DapOutputStream out;
 	private final DapOutputStream err;
 	private final ScriptRun run;
 	private final DebugSession debug;
 	// the line (0-based) the script stops at before it runs, with stopOnEntry; -1 for none
-	private final int entryLine;
+	private volatile int entryLine;
+	private volatile Breakpoint entryBreakpoint;
 
 	// the breakpoints the client set, by line (0-based); read on the script's thread
 	private final Map<Integer, Breakpoint> breakpoints = new ConcurrentHashMap<>();
@@ -65,9 +77,38 @@ public class Debuggee implements ScriptRun.Listener, DebugSession.Listener {
 
 	private boolean started;
 	private volatile boolean closing;
+	// how the script ended
+	private volatile boolean ended;
+	private volatile int exitCode;
 
+	/** The script a client launched: its events go to the client's session, and it ends with it. */
 	public Debuggee(DapProcessor dap, LaunchSettings settings) {
-		this.dap = dap;
+		this(settings, false, null, null, null);
+		this.peer = dap;
+	}
+
+	/**
+	 * A script made by a host, with a console of its own (nothing is read from it, and what the
+	 * script writes goes only to the debugger).
+	 */
+	public Debuggee(LaunchSettings settings) {
+		this(settings, true, null, null, null);
+	}
+
+	/**
+	 * A script made by a host, which gives it the host's console: it reads `in`, and what it
+	 * writes goes to `stdout` and `stderr` and, while a debugger is attached, is copied to it as
+	 * `output` events.
+	 * @param in what the script reads (null for nothing)
+	 * @param stdout where the script's stdout goes (null for the debugger only)
+	 * @param stderr where the script's stderr goes (null for the debugger only)
+	 */
+	public Debuggee(LaunchSettings settings, InputStream in, PrintStream stdout, PrintStream stderr) {
+		this(settings, true, in, stdout, stderr);
+	}
+
+	private Debuggee(LaunchSettings settings, boolean hosted, InputStream in, PrintStream stdout, PrintStream stderr) {
+		this.hosted = hosted;
 		this.settings = settings;
 		lines = settings.getScript().split("\n", -1);
 		out = new DapOutputStream(DapOutputStream.STDOUT, this::sendEvent);
@@ -75,15 +116,7 @@ public class Debuggee implements ScriptRun.Listener, DebugSession.Listener {
 
 		if( settings.isNoDebug() ) {
 			debug = null;
-			entryLine = -1;
 		} else {
-			entryLine = settings.isStopOnEntry() ? firstStatementLine(settings.getScript()) : -1;
-			Breakpoint entry = null;
-			if( entryLine >= 0 ) {
-				entry = new Breakpoint();
-				entry.setLine(entryLine);
-			}
-			Breakpoint entryBreakpoint = entry;
 			debug = new DebugSession(line -> {
 				Breakpoint set = breakpoints.get(line);
 				// (the entry's stop is once: a loop or a function that comes back to the line is not another entry)
@@ -93,16 +126,107 @@ public class Debuggee implements ScriptRun.Listener, DebugSession.Listener {
 			debug.setFirstLine(0);
 			debug.setActive(true);
 		}
+		stopOnEntry(settings.isStopOnEntry());
 
 		run = new ScriptRun(settings.getScript(), this)
 				.scriptName(settings.getProgram())
 				.arguments(settings.getArguments())
 				.workingDirectory(settings.getWorkingDirectory())
 				.environment(settings.getEnvironment())
-				.console(new ByteArrayInputStream(new byte[0]),
-						new PrintStream(out, true, StandardCharsets.UTF_8),
-						new PrintStream(err, true, StandardCharsets.UTF_8))
+				.console(in != null ? in : new ByteArrayInputStream(new byte[0]),
+						new PrintStream(stdout == null ? out : new Tee(stdout, out), true, StandardCharsets.UTF_8),
+						new PrintStream(stderr == null ? err : new Tee(stderr, err), true, StandardCharsets.UTF_8))
 				.debug(debug);
+	}
+
+	/** A stream that writes to the host's console and to the stream that copies it to the debugger. */
+	private static final class Tee extends OutputStream {
+		private final OutputStream console;
+		private final OutputStream copy;
+
+		Tee(OutputStream console, OutputStream copy) {
+			this.console = console;
+			this.copy = copy;
+		}
+
+		@Override
+		public void write(int b) throws IOException {
+			console.write(b);
+			copy.write(b);
+		}
+
+		@Override
+		public void write(byte[] b, int off, int len) throws IOException {
+			console.write(b, off, len);
+			copy.write(b, off, len);
+		}
+
+		@Override
+		public void flush() throws IOException {
+			console.flush();
+			copy.flush();
+		}
+	}
+
+	/**
+	 * Whether the script stops before its first statement. Only before it has started: a script
+	 * that is running can't be stopped at its entry.
+	 * @throws IllegalStateException if the script was already started
+	 */
+	public synchronized void stopOnEntry(boolean stop) {
+		if( started ) {
+			throw new IllegalStateException("The script was already started");
+		}
+		int line = stop && debug != null ? firstStatementLine(settings.getScript()) : -1;
+		Breakpoint entry = null;
+		if( line >= 0 ) {
+			entry = new Breakpoint();
+			entry.setLine(line);
+		}
+		entryBreakpoint = entry;
+		entryLine = line;
+	}
+
+	/** True if a host made the script: it goes on when the debugger that attached to it goes. */
+	public boolean isHosted() {
+		return hosted;
+	}
+
+	// ---- the debugger
+
+	/**
+	 * A debugger takes over the script's events and breakpoints.
+	 * @throws IllegalStateException if one is attached
+	 */
+	public synchronized void attach(DebuggeePeer debugger) {
+		if( peer != null ) {
+			throw new IllegalStateException("A debugger is attached");
+		}
+		if( debug != null ) {
+			debug.setActive(true);
+		}
+		peer = debugger;
+	}
+
+	/** True while a debugger is attached to a hosted script. */
+	public boolean isAttached() {
+		return peer != null;
+	}
+
+	/**
+	 * The debugger goes and the script goes on: its breakpoints are gone, a stop it was at ends
+	 * and no more events are sent. A script that has not started is left as it is for the next
+	 * debugger.
+	 */
+	public synchronized void detach() {
+		peer = null;
+		breakpoints.clear();
+		nextStopReason = null;
+		if( debug != null ) {
+			// (not active: no breakpoint, step or pause stops it; and a stop it is at ends)
+			debug.setActive(false);
+			debug.resume();
+		}
 	}
 
 	/** The first line (0-based) that is not empty and not a comment, or -1. */
@@ -327,11 +451,12 @@ public class Debuggee implements ScriptRun.Listener, DebugSession.Listener {
 	}
 
 	private void sendEvent(BaseMessage event) {
-		if( closing ) {
+		DebuggeePeer debugger = peer;
+		if( closing || debugger == null ) {
 			return;
 		}
 		try {
-			dap.send(event);
+			debugger.send(event);
 		} catch (IOException e) {
 			// the client has gone: the script ends by itself or when the session does
 			LOG.log(System.Logger.Level.DEBUG, "An event was not sent: "+e);
@@ -343,6 +468,7 @@ public class Debuggee implements ScriptRun.Listener, DebugSession.Listener {
 	@Override
 	public void finished(ScriptRun run, int exitCode, ShellContext ctx, Exception error) {
 		stop = null;
+		this.exitCode = exitCode;
 		out.finish();
 		err.finish();
 		if( error != null ) {
@@ -355,15 +481,47 @@ public class Debuggee implements ScriptRun.Listener, DebugSession.Listener {
 		exited.setExitCode(exitCode);
 		sendEvent(exited);
 		sendEvent(new TerminatedEvent());
+		synchronized (this) {
+			// (after the events: whoever waited for the end can then close the connection)
+			ended = true;
+			notifyAll();
+		}
+	}
+
+	/** True once the script has ended (not before it started, nor while it runs). */
+	public boolean isEnded() {
+		return ended;
+	}
+
+	/** The script's exit code; 0 until it has ended. */
+	public int getExitCode() {
+		return exitCode;
+	}
+
+	/**
+	 * Waits for the script to end.
+	 * @param millis how long to wait at most
+	 * @return true if it has ended
+	 */
+	public synchronized boolean waitForEnd(long millis) throws InterruptedException {
+		long until = System.currentTimeMillis()+millis;
+		while( !ended ) {
+			long left = until-System.currentTimeMillis();
+			if( left <= 0 ) {
+				return false;
+			}
+			wait(left);
+		}
+		return true;
 	}
 
 	// ---- DebugSession.Listener
 
 	@Override
 	public void paused(int line, ShellContext ctx, Map<String, Object> variables) {
-		Initialize init = dap.getInitialize();
-		boolean linesStartAt1 = init == null || init.getLinesStartAt1() == null || init.getLinesStartAt1();
-		boolean columnsStartAt1 = init == null || init.getColumnsStartAt1() == null || init.getColumnsStartAt1();
+		DebuggeePeer debugger = peer;
+		boolean linesStartAt1 = debugger == null || debugger.linesStartAt1();
+		boolean columnsStartAt1 = debugger == null || debugger.columnsStartAt1();
 		stop = new StopState(line, ctx, programPath(), linesStartAt1, columnsStartAt1);
 
 		StoppedEvent event = new StoppedEvent();
