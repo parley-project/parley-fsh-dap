@@ -6,6 +6,12 @@ First version: moved from the TestMBean sandbox (branch4). The data model, the a
 breakpoints, stepping, stack, scopes, variables, evaluate, setVariable, source) and `DapClient` /
 `AsyncDapClient`.
 
+### Added (2026-12-04: restart a hosted script)
+
+- `restart` also works for a script a host made (fshdb --listen): `DebuggeeHost.restart(session)` makes the script again on
+  the host's console (`Debuggee.forRestart()`: the script read again, stopped before its first statement, with the breakpoints and
+  data breakpoints), the debugger goes on with it and the old one ends without an event. Until now it answered `cannotRestart` (1014).
+
 ### Added (2026-12-04: launching server)
 
 - `LaunchingServer`: listens on a socket and gives every debugger that connects its own launching adapter, so each debugger

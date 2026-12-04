@@ -3,6 +3,7 @@ package us.bringardner.fsh.dap.request;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayOutputStream;
@@ -33,7 +34,9 @@ import us.bringardner.fsh.dap.event.StoppedEvent;
 import us.bringardner.fsh.dap.event.TerminatedEvent;
 import us.bringardner.fsh.dap.response.AttachResponse;
 import us.bringardner.fsh.dap.response.ConfigurationDoneResponse;
+import us.bringardner.fsh.dap.response.ContinueResponse;
 import us.bringardner.fsh.dap.response.DisconnectResponse;
+import us.bringardner.fsh.dap.response.RestartResponse;
 import us.bringardner.fsh.dap.response.LoadedSourcesResponse;
 import us.bringardner.fsh.dap.response.SourceResponse;
 import us.bringardner.fsh.dap.response.ThreadsResponse;
@@ -72,6 +75,8 @@ class HostedDebuggeeTest {
 			client.close();
 		}
 		if( host != null ) {
+			// (a restart made another script)
+			host.getDebuggee().close();
 			host.close();
 		}
 		if( debuggee != null ) {
@@ -189,6 +194,37 @@ class HostedDebuggeeTest {
 		assertEquals(0, debuggee.getExitCode());
 		assertEquals("start\nline 1\nline 2\nline 3\ndone\n", consoleOut.toString(StandardCharsets.UTF_8));
 		assertFalse(debuggee.isAttached());
+	}
+
+	@Test
+	void aDebuggerCanRestartTheHostsScriptWhichRunsAgainOnTheSameConsole() throws Exception {
+		host(LOOP, null);
+		String program = debuggee.getSettings().getProgram();
+		DapClient client = connect();
+		client.request(attach(), AttachResponse.class);
+		breakpointOn(client, program, 5);
+		client.request(new ConfigurationDone(), ConfigurationDoneResponse.class);
+		List<BaseEvent> before = eventsUntil(client, StoppedEvent.class);
+		assertEquals("breakpoint", ((StoppedEvent) before.get(before.size()-1)).getReason());
+		Debuggee first = host.getDebuggee();
+
+		assertEquals(Boolean.TRUE, client.request(new Restart(), RestartResponse.class).getSuccess());
+		// the new script stops before its first statement, with the breakpoint it was given
+		List<BaseEvent> entry = eventsUntil(client, StoppedEvent.class);
+		assertEquals("entry", ((StoppedEvent) entry.get(entry.size()-1)).getReason());
+		assertNotSame(first, host.getDebuggee());
+		assertTrue(host.getDebuggee().isAttached());
+		assertTrue(first.waitForEnd(WAIT_MS));
+
+		Continue resume = new Continue();
+		resume.setThreadId(1);
+		assertEquals(Boolean.TRUE, client.request(resume, ContinueResponse.class).getSuccess());
+		List<BaseEvent> again = eventsUntil(client, StoppedEvent.class);
+		assertEquals("breakpoint", ((StoppedEvent) again.get(again.size()-1)).getReason());
+		assertEquals("start\nstart\n", consoleOut.toString(StandardCharsets.UTF_8));
+
+		disconnect(client, true);
+		assertTrue(host.getDebuggee().waitForEnd(WAIT_MS));
 	}
 
 	@Test

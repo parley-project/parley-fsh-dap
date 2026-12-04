@@ -21,7 +21,8 @@ public class DebuggeeHost implements AutoCloseable {
 
 	private static final long CLOSE_WAIT_MS = 10000;
 
-	private final Debuggee debuggee;
+	// (the script of the host: another one after a restart)
+	private volatile Debuggee debuggee;
 	// the session that is attached; null for none
 	private DapProcessor attached;
 
@@ -54,6 +55,26 @@ public class DebuggeeHost implements AutoCloseable {
 		attached = session;
 		notifyAll();
 		return debuggee;
+	}
+
+	/**
+	 * The attached session restarts the script: a new one, made as the host made the first (on the
+	 * same console, with the breakpoints), stopped before its first statement, takes its place and
+	 * the session. The old one is not ended here: the caller ends it ({@link Debuggee#close()}) once
+	 * this has returned, so the host sees the new script and not the end of the old.
+	 * @return the new script, not started
+	 * @throws IllegalStateException if the session is not the one attached
+	 * @throws LaunchSettings.Invalid if the script can't be read again
+	 */
+	public synchronized Debuggee restart(DapProcessor session) throws LaunchSettings.Invalid {
+		if( attached != session ) {
+			throw new IllegalStateException("The session is not attached");
+		}
+		Debuggee next = debuggee.forRestart();
+		next.attach(session);
+		debuggee = next;
+		notifyAll();
+		return next;
 	}
 
 	/** The session lets go of the script, which goes on. Does nothing if it didn't have it. */

@@ -40,8 +40,7 @@ public class Restart extends AbstractDapRequest {
 	public void execute(ICommandProcessor processor, IRequestContext context) throws IOException {
 		DapProcessor dap = dapProcessor(processor);
 		if( dap.getHost() != null ) {
-			dap.sendError(DapProcessor.ERROR_CANNOT_RESTART, "cannotRestart",
-					"The program was started with the debugger, so only it can start it again.", true);
+			restartHosted(dap);
 			return;
 		}
 		Debuggee old = dap.getDebuggee();
@@ -62,6 +61,33 @@ public class Restart extends AbstractDapRequest {
 		next.inherit(old);
 		dap.setDebuggee(next);
 
+		RestartResponse response = new RestartResponse();
+		response.setRequest(this);
+		response.setSuccess(true);
+		dap.send(response);
+		next.start();
+	}
+
+	/** The script a host made: the host makes it again, on its console, and the debugger goes on with that. */
+	private void restartHosted(DapProcessor dap) throws IOException {
+		Debuggee old = dap.getDebuggee();
+		if( old == null ) {
+			dap.sendError(DapProcessor.ERROR_NOT_LAUNCHED, "notLaunched", "No program is attached.", true);
+			return;
+		}
+		Debuggee next;
+		try {
+			next = dap.getHost().restart(dap);
+		} catch (LaunchSettings.Invalid e) {
+			dap.sendError(DapProcessor.ERROR_INVALID_ARGUMENTS, "invalidArguments", e.getMessage(), true);
+			return;
+		} catch (IllegalStateException e) {
+			dap.sendError(DapProcessor.ERROR_CANNOT_RESTART, "cannotRestart", e.getMessage(), true);
+			return;
+		}
+		dap.setDebuggee(next);
+		// the old script ends without an event: to the debugger the session goes on
+		old.close();
 		RestartResponse response = new RestartResponse();
 		response.setRequest(this);
 		response.setSuccess(true);

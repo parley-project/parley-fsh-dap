@@ -57,6 +57,10 @@ public class Debuggee implements ScriptRun.Listener, DebugSession.Listener {
 	private volatile DebuggeePeer peer;
 	// made by a host and not by a launch: it outlives the debugger that attached to it
 	private final boolean hosted;
+	// the host's console (null: none), kept so the script can be made again on it
+	private final InputStream hostIn;
+	private final PrintStream hostStdout;
+	private final PrintStream hostStderr;
 	private final LaunchSettings settings;
 	private final DapOutputStream out;
 	private final DapOutputStream err;
@@ -118,6 +122,9 @@ public class Debuggee implements ScriptRun.Listener, DebugSession.Listener {
 	private Debuggee(LaunchSettings settings, boolean hosted, InputStream in, PrintStream stdout, PrintStream stderr) {
 		this.hosted = hosted;
 		this.settings = settings;
+		this.hostIn = in;
+		this.hostStdout = stdout;
+		this.hostStderr = stderr;
 		lines = settings.getScript().split("\n", -1);
 		out = new DapOutputStream(DapOutputStream.STDOUT, this::sendEvent);
 		err = new DapOutputStream(DapOutputStream.STDERR, this::sendEvent);
@@ -193,6 +200,23 @@ public class Debuggee implements ScriptRun.Listener, DebugSession.Listener {
 		}
 		entryBreakpoint = entry;
 		entryLine = line;
+	}
+
+	/**
+	 * The script made again, for a restart: a hosted script on the same console, the script read
+	 * again, stopped before its first statement, with this one's breakpoints and data breakpoints
+	 * (see {@link #inherit(Debuggee)}). It is not started and no debugger is attached to it.
+	 * @throws LaunchSettings.Invalid if the script can't be read again
+	 * @throws IllegalStateException if the script was not made by a host
+	 */
+	public Debuggee forRestart() throws LaunchSettings.Invalid {
+		if( !hosted ) {
+			throw new IllegalStateException("The script was launched by a client");
+		}
+		Debuggee next = new Debuggee(settings.fresh(), true, hostIn, hostStdout, hostStderr);
+		next.stopOnEntry(true);
+		next.inherit(this);
+		return next;
 	}
 
 	/** True if a host made the script: it goes on when the debugger that attached to it goes. */
