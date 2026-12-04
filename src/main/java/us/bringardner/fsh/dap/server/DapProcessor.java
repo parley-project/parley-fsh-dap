@@ -106,6 +106,19 @@ public class DapProcessor extends AbstractCommandProcessor implements DebuggeePe
 		return (Debuggee) getSessionValue(DEBUGGEE);
 	}
 
+	/**
+	 * The script that requests which only look at it (threads, loadedSources, source) are about:
+	 * this session's, or before `attach` the one the host runs. Null if there is none.
+	 */
+	public Debuggee getVisibleDebuggee() {
+		Debuggee mine = getDebuggee();
+		if( mine != null ) {
+			return mine;
+		}
+		DebuggeeHost h = host;
+		return h == null ? null : h.getDebuggee();
+	}
+
 	public void setDebuggee(Debuggee debuggee) {
 		setSessionValue(DEBUGGEE, debuggee);
 	}

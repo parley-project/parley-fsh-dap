@@ -171,9 +171,9 @@ class DapCommandFactoryTest {
 
 	@Test
 	void unimplementedRequestSaysSo() {
-		ICommand unimplemented = factory.getCommand("loadedSources");
+		ICommand unimplemented = factory.getCommand("exceptionInfo");
 		UnsupportedOperationException e = assertThrows(UnsupportedOperationException.class, () -> unimplemented.execute(null, null));
-		assertEquals("loadedSources is not implemented", e.getMessage());
+		assertEquals("exceptionInfo is not implemented", e.getMessage());
 	}
 
 	@Test

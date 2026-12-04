@@ -17,7 +17,7 @@ import us.bringardner.fsh.dap.base.BaseMessage;
 import us.bringardner.fsh.dap.client.DapClient;
 import us.bringardner.fsh.dap.event.InitializedEvent;
 import us.bringardner.fsh.dap.request.Initialize;
-import us.bringardner.fsh.dap.request.LoadedSources;
+import us.bringardner.fsh.dap.request.ExceptionInfo;
 import us.bringardner.fsh.dap.response.ErrorResponse;
 
 /** What a client gets when a request fails: a response with success=false, never a line of text. */
@@ -76,11 +76,11 @@ class DapErrorResponseTest {
 	@Test
 	void aRequestThatIsNotImplementedIsAnErrorResponse() throws IOException {
 		processor.start();
-		LoadedSources request = new LoadedSources();
+		ExceptionInfo request = new ExceptionInfo();
 		BaseDapResponse response = client.request(request);
 		assertTrue(response instanceof ErrorResponse);
-		assertFailure((ErrorResponse) response, request.getSeq(), "loadedSources", 500);
-		assertEquals("The loadedSources request failed.", ((ErrorResponse) response).getError().getFormat());
+		assertFailure((ErrorResponse) response, request.getSeq(), "exceptionInfo", 500);
+		assertEquals("The exceptionInfo request failed.", ((ErrorResponse) response).getError().getFormat());
 	}
 
 	@Test

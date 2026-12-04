@@ -307,6 +307,16 @@ public class Debuggee implements ScriptRun.Listener, DebugSession.Listener {
 		return Path.of(settings.getProgram()).toAbsolutePath().normalize();
 	}
 
+	/** The script as a DAP source: its path and name, and the reference that asks for its text. */
+	public Source getSource() {
+		Source ret = new Source();
+		Path path = programPath();
+		ret.setPath(path.toString());
+		ret.setName(path.getFileName() == null ? path.toString() : path.getFileName().toString());
+		ret.setSourceReference(PROGRAM_REFERENCE);
+		return ret;
+	}
+
 	/** True if the source is the script that was launched. */
 	public boolean isProgram(Source source) {
 		if( source == null || source.getPath() == null ) {

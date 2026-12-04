@@ -13,3 +13,5 @@ breakpoints, stepping, stack, scopes, variables, evaluate, setVariable, source) 
   debuggers to `attach` to, one at a time, over its own listening socket. `disconnect` without `terminateDebuggee` leaves the script
   running. `launch` on a host's adapter answers `useAttach` (1013), `attach` with nothing hosted `nothingToAttach` (1011) and a second
   debugger `debuggerAttached` (1012). `configurationDone` starts a script the host did not start, and is just answered for one that runs.
+- `loadedSources` answers the script (and `threads`, `source` can be asked before `attach`, about the host's script), and the
+  capability is on, so `fshdb --attach` can tell which script a `--listen` runs.

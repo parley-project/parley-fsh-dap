@@ -34,6 +34,9 @@ import us.bringardner.fsh.dap.event.TerminatedEvent;
 import us.bringardner.fsh.dap.response.AttachResponse;
 import us.bringardner.fsh.dap.response.ConfigurationDoneResponse;
 import us.bringardner.fsh.dap.response.DisconnectResponse;
+import us.bringardner.fsh.dap.response.LoadedSourcesResponse;
+import us.bringardner.fsh.dap.response.SourceResponse;
+import us.bringardner.fsh.dap.response.ThreadsResponse;
 import us.bringardner.fsh.dap.response.ErrorResponse;
 import us.bringardner.fsh.dap.response.SetBreakpointsResponse;
 import us.bringardner.fsh.dap.server.DapProcessor;
@@ -304,5 +307,22 @@ class HostedDebuggeeTest {
 		assertTrue(debuggee.waitForEnd(WAIT_MS));
 		assertEquals(0, debuggee.getExitCode());
 		assertEquals("hi\n", consoleOut.toString(StandardCharsets.UTF_8));
+	}
+
+	@Test
+	void theScriptCanBeLookedAtBeforeAttaching() throws Exception {
+		host(LOOP, null);
+		DapClient client = connect();
+		// (fshdb --attach asks which script it is before it attaches)
+		LoadedSourcesResponse sources = client.request(new LoadedSources(), LoadedSourcesResponse.class);
+		assertEquals(1, sources.getSources().size());
+		us.bringardner.fsh.dap.type.Source source = sources.getSources().get(0);
+		assertEquals(debuggee.getSettings().getProgram(), source.getPath());
+		Source ask = new Source();
+		ask.setSource(source);
+		assertEquals(LOOP, client.request(ask, SourceResponse.class).getContent());
+		// nothing runs yet, so there is no thread
+		assertEquals(0, client.request(new Threads(), ThreadsResponse.class).getThreads().size());
+		assertFalse(debuggee.isAttached());
 	}
 }

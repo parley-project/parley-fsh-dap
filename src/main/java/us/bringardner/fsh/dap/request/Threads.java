@@ -32,7 +32,7 @@ public class Threads extends AbstractDapRequest {
 	@Override
 	public void execute(ICommandProcessor processor, IRequestContext context) throws IOException {
 		DapProcessor dap = dapProcessor(processor);
-		Debuggee debuggee = dap.getDebuggee();
+		Debuggee debuggee = dap.getVisibleDebuggee();
 		List<us.bringardner.fsh.dap.type.Thread> threads = new ArrayList<>();
 		if( debuggee != null && debuggee.isRunning() ) {
 			us.bringardner.fsh.dap.type.Thread thread = new us.bringardner.fsh.dap.type.Thread();

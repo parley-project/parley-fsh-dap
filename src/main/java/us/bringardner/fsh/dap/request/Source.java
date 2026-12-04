@@ -46,7 +46,7 @@ public class Source extends AbstractDapRequest {
 	@Override
 	public void execute(ICommandProcessor processor, IRequestContext context) throws IOException {
 		DapProcessor dap = dapProcessor(processor);
-		Debuggee debuggee = dap.getDebuggee();
+		Debuggee debuggee = dap.getVisibleDebuggee();
 		if( debuggee == null ) {
 			dap.sendError(DapProcessor.ERROR_NOT_LAUNCHED, "notLaunched", "No program was launched.", true);
 			return;
