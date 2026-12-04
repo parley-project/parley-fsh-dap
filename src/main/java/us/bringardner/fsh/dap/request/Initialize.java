@@ -141,6 +141,9 @@ public class Initialize extends AbstractDapRequest {
 		capabilities.setSupportsSetVariable(true);
 		capabilities.setSupportsLoadedSourcesRequest(true);
 		capabilities.setSupportsDataBreakpoints(true);
+		capabilities.setSupportsSetExpression(true);
+		capabilities.setSupportsCompletionsRequest(true);
+		capabilities.setSupportsRestartRequest(true);
 		response.setCapabilities(capabilities);
 		dap.send(response);
 

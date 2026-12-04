@@ -2,7 +2,13 @@ package us.bringardner.fsh.dap.request;
 
 import java.io.IOException;
 
+import java.util.List;
+
 import us.bringardner.fsh.dap.base.AbstractDapRequest;
+import us.bringardner.fsh.dap.response.CompletionsResponse;
+import us.bringardner.fsh.dap.server.DapProcessor;
+import us.bringardner.fsh.dap.server.Debuggee;
+import us.bringardner.fsh.dap.type.CompletionItem;
 import us.bringardner.parley.net.server.ICommandProcessor;
 import us.bringardner.parley.net.server.IRequestContext;
 import java.util.Map;
@@ -50,7 +56,28 @@ public class Completions extends AbstractDapRequest {
 
 	@Override
 	public void execute(ICommandProcessor processor, IRequestContext context) throws IOException {
-		throw new UnsupportedOperationException(NAME + " is not implemented");
+		DapProcessor dap = dapProcessor(processor);
+		Debuggee debuggee = dap.requireStopped(Debuggee.THREAD_ID);
+		if( debuggee == null ) {
+			return;
+		}
+		String lineText = text == null ? "" : text;
+		if( line != null && line > 1 ) {
+			String[] all = lineText.split("\n", -1);
+			lineText = line <= all.length ? all[(int) (line-1)] : "";
+		}
+		List<CompletionItem> items;
+		try {
+			items = debuggee.getStop().completions(frameId, lineText, column);
+		} catch (IllegalArgumentException e) {
+			dap.sendError(DapProcessor.ERROR_INVALID_ARGUMENTS, "invalidArguments", e.getMessage(), true);
+			return;
+		}
+		CompletionsResponse response = new CompletionsResponse();
+		response.setRequest(this);
+		response.setSuccess(true);
+		response.setTargets(items);
+		dap.send(response);
 	}
 
 	public Long getFrameId() {

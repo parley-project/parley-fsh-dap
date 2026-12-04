@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Map;
 
 import us.bringardner.fsh.ShellContext;
+import us.bringardner.fsh.dap.type.CompletionItem;
+import us.bringardner.fsh.dap.type.CompletionItemType;
 import us.bringardner.fsh.dap.type.Scope;
 import us.bringardner.fsh.dap.type.Source;
 import us.bringardner.fsh.dap.type.StackFrame;
@@ -496,6 +498,97 @@ public class StopState {
 		Entries now = entries(container);
 		int at = now.names.indexOf(name);
 		return variable(container, name, at < 0 ? value : now.values.get(at));
+	}
+
+	/**
+	 * Sets what an expression names: a variable (made if it isn't set yet), or an element of an
+	 * array or an associative array as name[key]. The value's text is read as setVariable reads it.
+	 *
+	 * @return the expression as it is now
+	 * @throws IllegalArgumentException with why it can't be set
+	 */
+	public synchronized Variable setExpression(long frameId, String expression, String text) {
+		int idx = (int) (frameId-TOP_FRAME);
+		if( idx < 0 || idx >= frameCount() ) {
+			throw new IllegalArgumentException("There is no frame "+frameId+".");
+		}
+		if( idx != 0 ) {
+			throw new IllegalArgumentException("Only the variables of the top frame can be changed.");
+		}
+		String t = expression == null ? "" : expression.trim();
+		String key = null;
+		int open = t.indexOf('[');
+		if( open > 0 ) {
+			if( !t.endsWith("]") ) {
+				throw new IllegalArgumentException("'"+t+"' is not a variable or an element of one.");
+			}
+			key = t.substring(open+1, t.length()-1).trim();
+			if( key.length() >= 2 && (key.charAt(0) == '"' || key.charAt(0) == '\'') && key.charAt(key.length()-1) == key.charAt(0) ) {
+				key = key.substring(1, key.length()-1);
+			}
+			t = t.substring(0, open);
+		}
+		if( !Watchpoint.isValidName(t) ) {
+			throw new IllegalArgumentException("'"+expression+"' is not a variable or an element of one.");
+		}
+		String name = Watchpoint.normalize(t);
+		Container script = new Container(Container.SCRIPT, null, List.of());
+		if( key != null ) {
+			Object root = ctx.getVariables().get(name);
+			if( !(root instanceof List<?>) && !(root instanceof Map<?, ?>) ) {
+				throw new IllegalArgumentException(name+" is not an array.");
+			}
+			return setVariable(reference(new Container(Container.ELEMENTS, name, List.of())), key, text);
+		}
+		if( !ctx.getVariables().containsKey(name) ) {
+			String value = unquoted(null, text == null ? "" : text);
+			try {
+				DebugVariables.set(ctx, name, value);
+			} catch (IllegalArgumentException e) {
+				throw e;
+			} catch (RuntimeException e) {
+				throw new IllegalArgumentException(name+" can't be set: "+(e.getMessage() == null ? e.toString() : e.getMessage()));
+			}
+			return variable(script, name, ctx.getVariables().get(name));
+		}
+		return setVariable(reference(script), name, text);
+	}
+
+	/**
+	 * The names of the variables a frame can see that start the way the word at the cursor starts
+	 * (after a $ or ${ too), as completion items that replace that word.
+	 *
+	 * @param column where the cursor is, counted as the client counts columns
+	 * @throws IllegalArgumentException if there is no such frame
+	 */
+	public synchronized List<CompletionItem> completions(Long frameId, String text, long column) {
+		int idx = frameId == null ? 0 : (int) (frameId-TOP_FRAME);
+		if( idx < 0 || idx >= frameCount() ) {
+			throw new IllegalArgumentException("There is no frame "+frameId+".");
+		}
+		String line = text == null ? "" : text;
+		int cursor = (int) Math.max(0, Math.min(line.length(), column-(columnsStartAt1 ? 1 : 0)));
+		int start = cursor;
+		while( start > 0 && (Character.isLetterOrDigit(line.charAt(start-1)) || line.charAt(start-1) == '_') ) {
+			start--;
+		}
+		String prefix = line.substring(start, cursor);
+		java.util.TreeSet<String> names = new java.util.TreeSet<>(variablesOf(idx == 0 ? Container.FLAT : idx).keySet());
+		if( idx != 0 ) {
+			names.addAll(ctx.getGlobalVariables().keySet());
+		}
+		List<CompletionItem> ret = new ArrayList<>();
+		for(String name : names) {
+			if( name.startsWith(prefix) ) {
+				CompletionItem item = new CompletionItem();
+				item.setLabel(name);
+				item.setType(CompletionItemType.VARIABLE.getValue());
+				item.setStart((long) (start+(columnsStartAt1 ? 1 : 0)));
+				item.setLength((long) prefix.length());
+				ret.add(item);
+			}
+		}
+		return ret;
 	}
 
 	// the root variable is changed in a copy and put back, as a script's own assignment would

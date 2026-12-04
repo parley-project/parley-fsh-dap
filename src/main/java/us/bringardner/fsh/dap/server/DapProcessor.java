@@ -86,6 +86,7 @@ public class DapProcessor extends AbstractCommandProcessor implements DebuggeePe
 	public static final int ERROR_NOTHING_TO_ATTACH = 1011;
 	public static final int ERROR_DEBUGGER_ATTACHED = 1012;
 	public static final int ERROR_USE_ATTACH = 1013;
+	public static final int ERROR_CANNOT_RESTART = 1014;
 
 	private static final String DEBUGGEE = "debuggee";
 

@@ -79,6 +79,15 @@ public final class LaunchSettings {
 		return new LaunchSettings(program, readScript(program), arguments, cwd, environment, stopOnEntry, noDebug);
 	}
 
+	/**
+	 * The same settings with the script read again, as a restart needs: the file may have been
+	 * edited since it was launched.
+	 * @throws Invalid the script can't be read
+	 */
+	public LaunchSettings fresh() throws Invalid {
+		return new LaunchSettings(program, readScript(program), arguments, workingDirectory, environment, stopOnEntry, noDebug);
+	}
+
 	private static String string(Map<String, Object> arguments, String name, boolean required) throws Invalid {
 		Object value = arguments.get(name);
 		if( value == null ) {

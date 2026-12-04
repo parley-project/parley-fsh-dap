@@ -3,6 +3,10 @@ package us.bringardner.fsh.dap.request;
 import java.io.IOException;
 
 import us.bringardner.fsh.dap.base.AbstractDapRequest;
+import us.bringardner.fsh.dap.response.RestartResponse;
+import us.bringardner.fsh.dap.server.DapProcessor;
+import us.bringardner.fsh.dap.server.Debuggee;
+import us.bringardner.fsh.dap.server.LaunchSettings;
 import us.bringardner.parley.net.server.ICommandProcessor;
 import us.bringardner.parley.net.server.IRequestContext;
 import java.util.Map;
@@ -34,7 +38,35 @@ public class Restart extends AbstractDapRequest {
 
 	@Override
 	public void execute(ICommandProcessor processor, IRequestContext context) throws IOException {
-		throw new UnsupportedOperationException(NAME + " is not implemented");
+		DapProcessor dap = dapProcessor(processor);
+		if( dap.getHost() != null ) {
+			dap.sendError(DapProcessor.ERROR_CANNOT_RESTART, "cannotRestart",
+					"The program was started with the debugger, so only it can start it again.", true);
+			return;
+		}
+		Debuggee old = dap.getDebuggee();
+		if( old == null ) {
+			dap.sendError(DapProcessor.ERROR_NOT_LAUNCHED, "notLaunched", "No program was launched.", true);
+			return;
+		}
+		LaunchSettings settings;
+		try {
+			settings = old.getSettings().fresh();
+		} catch (LaunchSettings.Invalid e) {
+			dap.sendError(DapProcessor.ERROR_INVALID_ARGUMENTS, "invalidArguments", e.getMessage(), true);
+			return;
+		}
+		// the old script ends without an event: to the client the session goes on
+		old.close();
+		Debuggee next = new Debuggee(dap, settings);
+		next.inherit(old);
+		dap.setDebuggee(next);
+
+		RestartResponse response = new RestartResponse();
+		response.setRequest(this);
+		response.setSuccess(true);
+		dap.send(response);
+		next.start();
 	}
 
 	public Object getArguments() {

@@ -76,6 +76,9 @@ class InitializeTest {
 		assertEquals(Boolean.TRUE, response.getCapabilities().getSupportsConfigurationDoneRequest());
 		assertEquals(Boolean.TRUE, response.getCapabilities().getSupportsTerminateRequest());
 		assertNull(response.getCapabilities().getSupportsStepBack(), "only what is implemented");
+		assertEquals(Boolean.TRUE, response.getCapabilities().getSupportsSetExpression());
+		assertEquals(Boolean.TRUE, response.getCapabilities().getSupportsCompletionsRequest());
+		assertEquals(Boolean.TRUE, response.getCapabilities().getSupportsRestartRequest());
 
 		BaseEvent event = client.nextEvent(5000);
 		assertNotNull(event);

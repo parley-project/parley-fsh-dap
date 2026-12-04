@@ -3,6 +3,11 @@ package us.bringardner.fsh.dap.request;
 import java.io.IOException;
 
 import us.bringardner.fsh.dap.base.AbstractDapRequest;
+import us.bringardner.fsh.dap.response.SetExpressionResponse;
+import us.bringardner.fsh.dap.server.DapProcessor;
+import us.bringardner.fsh.dap.server.Debuggee;
+import us.bringardner.fsh.dap.server.StopState;
+import us.bringardner.fsh.dap.type.Variable;
 import us.bringardner.parley.net.server.ICommandProcessor;
 import us.bringardner.parley.net.server.IRequestContext;
 import java.util.Map;
@@ -51,7 +56,29 @@ public class SetExpression extends AbstractDapRequest {
 
 	@Override
 	public void execute(ICommandProcessor processor, IRequestContext context) throws IOException {
-		throw new UnsupportedOperationException(NAME + " is not implemented");
+		DapProcessor dap = dapProcessor(processor);
+		Debuggee debuggee = dap.requireStopped(Debuggee.THREAD_ID);
+		if( debuggee == null ) {
+			return;
+		}
+		Variable now;
+		try {
+			now = debuggee.getStop().setExpression(frameId == null ? StopState.TOP_FRAME : frameId, expression, value);
+		} catch (IllegalArgumentException e) {
+			dap.sendError(DapProcessor.ERROR_CANNOT_SET, "cannotSet", e.getMessage(), true);
+			return;
+		}
+		SetExpressionResponse response = new SetExpressionResponse();
+		response.setRequest(this);
+		response.setSuccess(true);
+		response.setValue(now.getValue());
+		response.setBodyType(now.getType());
+		if( now.getVariablesReference() > 0 ) {
+			response.setVariablesReference(now.getVariablesReference());
+		}
+		response.setNamedVariables(now.getNamedVariables());
+		response.setIndexedVariables(now.getIndexedVariables());
+		dap.send(response);
 	}
 
 	public String getExpression() {

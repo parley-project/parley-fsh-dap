@@ -411,6 +411,28 @@ public class Debuggee implements ScriptRun.Listener, DebugSession.Listener {
 	}
 
 	/**
+	 * Takes the breakpoints and data breakpoints of the script this one replaces (a restart), so
+	 * the client does not have to set them again. Hit counts start again.
+	 */
+	public void inherit(Debuggee old) {
+		for(Map.Entry<Integer, Breakpoint> e : old.breakpoints.entrySet()) {
+			Breakpoint bp = e.getValue();
+			bp.reset();
+			breakpoints.put(e.getKey(), bp);
+		}
+		if( debug == null ) {
+			return;
+		}
+		for(Map.Entry<Watchpoint, Long> e : old.watchIds.entrySet()) {
+			Watchpoint was = e.getKey();
+			Watchpoint wp = new Watchpoint(was.getVariable(), was.isRead(), was.isWrite());
+			wp.setEnabled(was.isEnabled());
+			watchIds.put(wp, e.getValue());
+			debug.getWatchpoints().add(wp);
+		}
+	}
+
+	/**
 	 * Replaces the data breakpoints the client set with these (as `setDataBreakpoints` says): a
 	 * variable the script stops at when it reads it, writes it (sets or unsets it) or either. A
 	 * `dataId` is a variable's name, as `dataBreakpointInfo` gives it. A breakpoint that can't stop
