@@ -1,0 +1,77 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<!-- License, developer, scm, Maven Central profiles and build info come from parley-parent -->
+	<parent>
+		<groupId>us.bringardner.parley</groupId>
+		<artifactId>parley-parent</artifactId>
+		<version>2.0.1-SNAPSHOT</version>
+		<relativePath>../parley-parent/pom.xml</relativePath>
+	</parent>
+
+	<!-- parley-fsh-dap: the Debug Adapter Protocol for fsh scripts, a debug adapter (server) and its client -->
+	<groupId>us.bringardner</groupId>
+	<artifactId>parley-fsh-dap</artifactId>
+	<version>2.0.1-SNAPSHOT</version>
+	<name>parley-fsh-dap - Debug Adapter Protocol for fsh scripts</name>
+	<description>A hand-built Debug Adapter Protocol data model, a debug adapter (server) that runs and
+		debugs an fsh script with parley-fsh-debug, and a client for it. Fsh Studio and fshdb are built on it.</description>
+	<inceptionYear>2026</inceptionYear>
+
+	<properties>
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<!-- Required by parley-parent (enforcer); written to the jar manifest as Automatic-Module-Name -->
+		<parley.moduleName>us.bringardner.parley.fsh.dap</parley.moduleName>
+		<junit5.version>5.12.2</junit5.version>
+		<!-- parley-fsh and parley-fsh-debug, the engine that runs the scripts -->
+		<fsh.version>2.0.1-SNAPSHOT</fsh.version>
+		<parley.version>2.0.1-SNAPSHOT</parley.version>
+	</properties>
+
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>org.junit</groupId>
+				<artifactId>junit-bom</artifactId>
+				<version>${junit5.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
+
+	<dependencies>
+		<!-- Json, JsonValue, JsonValues, JsonException -->
+		<dependency>
+			<groupId>us.bringardner.parley</groupId>
+			<artifactId>parley-dap</artifactId>
+			<version>${parley.version}</version>
+		</dependency>
+		<!-- ICommand, ICommandProcessor, IRequestContext -->
+		<dependency>
+			<groupId>us.bringardner.parley</groupId>
+			<artifactId>parley-net</artifactId>
+			<version>${parley.version}</version>
+		</dependency>
+		<!-- ParleyPermission, BasicParleyPermission -->
+		<dependency>
+			<groupId>us.bringardner.parley</groupId>
+			<artifactId>parley-iam</artifactId>
+			<version>${parley.version}</version>
+		</dependency>
+		<!-- ScriptRun and DebugSession: runs and debugs the script a client launches (brings parley-fsh and parley-files) -->
+		<dependency>
+			<groupId>us.bringardner</groupId>
+			<artifactId>parley-fsh-debug</artifactId>
+			<version>${fsh.version}</version>
+		</dependency>
+
+		<dependency>
+			<groupId>org.junit.jupiter</groupId>
+			<artifactId>junit-jupiter</artifactId>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+</project>
