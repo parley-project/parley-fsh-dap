@@ -6,6 +6,11 @@ First version: moved from the TestMBean sandbox (branch4). The data model, the a
 breakpoints, stepping, stack, scopes, variables, evaluate, setVariable, source) and `DapClient` /
 `AsyncDapClient`.
 
+### Added (2026-12-04: launching server)
+
+- `LaunchingServer`: listens on a socket and gives every debugger that connects its own launching adapter, so each debugger
+  `launch`es and debugs its own script (and `restart`s it). Closing the server ends the scripts it launched. `fshdb --serve` uses it.
+
 ### Added (2026-12-04: attach)
 
 - A script a host made (fshdb --listen) can be debugged: `Debuggee` can be made without a `launch` (`new Debuggee(settings, in, stdout, stderr)`),
