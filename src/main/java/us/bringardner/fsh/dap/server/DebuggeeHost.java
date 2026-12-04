@@ -52,6 +52,7 @@ public class DebuggeeHost implements AutoCloseable {
 		}
 		debuggee.attach(session);
 		attached = session;
+		notifyAll();
 		return debuggee;
 	}
 
@@ -60,7 +61,27 @@ public class DebuggeeHost implements AutoCloseable {
 		if( attached == session ) {
 			attached = null;
 			debuggee.detach();
+			notifyAll();
 		}
+	}
+
+	/**
+	 * Waits for the debugger that is attached to let go (it does after it was told the script
+	 * ended, by `disconnect` or by closing its connection), so a host that closes the connections
+	 * when the script has ended doesn't close one before its debugger has read the end.
+	 * @param millis how long to wait at most
+	 * @return true if no debugger is attached
+	 */
+	public synchronized boolean waitForNoDebugger(long millis) throws InterruptedException {
+		long until = System.currentTimeMillis()+millis;
+		while( attached != null ) {
+			long left = until-System.currentTimeMillis();
+			if( left <= 0 ) {
+				return false;
+			}
+			wait(left);
+		}
+		return true;
 	}
 
 	/** The session that has the script, or null. */

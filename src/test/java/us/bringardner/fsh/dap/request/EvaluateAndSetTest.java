@@ -210,6 +210,20 @@ class EvaluateAndSetTest extends DebugRequestTestBase {
 	}
 
 	@Test
+	void onePairOfQuotesAroundAValueIsTakenOff() throws IOException {
+		stopAt("a=1\nb=2\necho $a $b\n", 3);
+		long script = scope(0);
+		// text with spaces can be sent as it is, in quotes
+		assertEquals("x y", ok(set(script, "a", "\"x y\""), SetVariableResponse.class).getValue());
+		assertEquals("x y", named(script, "a").getValue());
+		assertEquals("z", ok(set(script, "b", "'z'"), SetVariableResponse.class).getValue());
+		// to keep the quotes, quote them again
+		assertEquals("\"q\"", ok(set(script, "b", "\"\"q\"\""), SetVariableResponse.class).getValue());
+		resume();
+		assertEquals("x y \"q\"\n", runToEnd());
+	}
+
+	@Test
 	void aNumberStaysANumber() throws IOException {
 		stopAt("let q=4\necho $q\n", 2);
 		long script = scope(0);

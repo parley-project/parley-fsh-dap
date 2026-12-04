@@ -325,4 +325,16 @@ class HostedDebuggeeTest {
 		assertEquals(0, client.request(new Threads(), ThreadsResponse.class).getThreads().size());
 		assertFalse(debuggee.isAttached());
 	}
+
+	@Test
+	void aHostCanWaitForTheDebuggerToLetGo() throws Exception {
+		host(LOOP, null);
+		// nobody is attached: nothing to wait for
+		assertTrue(host.waitForNoDebugger(10));
+		DapClient client = connect();
+		client.request(attach(), AttachResponse.class);
+		assertFalse(host.waitForNoDebugger(50));
+		disconnect(client, null);
+		assertTrue(host.waitForNoDebugger(WAIT_MS));
+	}
 }

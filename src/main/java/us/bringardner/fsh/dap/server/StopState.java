@@ -327,9 +327,25 @@ public class StopState {
 		return ret;
 	}
 
+	// One pair of quotes around the text is taken off a single value ("a b" sets a b), so a client
+	// can send text with spaces, or an empty one, as it is; an array or an associative array is
+	// edited as lines, and its text is left alone. (To set a value that has quotes around it,
+	// quote it again.)
+	private static String unquoted(Object old, String text) {
+		if( old instanceof List<?> || old instanceof Map<?, ?> || text.length() < 2 ) {
+			return text;
+		}
+		char first = text.charAt(0);
+		if( (first == '"' || first == '\'') && text.charAt(text.length()-1) == first ) {
+			return text.substring(1, text.length()-1);
+		}
+		return text;
+	}
+
 	/**
 	 * Sets a variable, or an element of an array or an associative array, to the value the text
 	 * says, of the type it has now (a number stays a number; an array's text is an element to a line).
+	 * One pair of quotes around a single value's text is taken off.
 	 *
 	 * @return the variable as it is now, or null if the reference is not one of this stop's
 	 * @throws IllegalArgumentException with why it can't be set
@@ -349,7 +365,7 @@ public class StopState {
 		if( problem != null ) {
 			throw new IllegalArgumentException(name+" can't be changed as text: "+problem+".");
 		}
-		Object value = DebugVariables.parseValue(old, text == null ? "" : text);
+		Object value = DebugVariables.parseValue(old, unquoted(old, text == null ? "" : text));
 		try {
 			if( container.kind != Container.ELEMENTS ) {
 				DebugVariables.set(ctx, name, value);
