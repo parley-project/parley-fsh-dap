@@ -240,14 +240,23 @@ class SetBreakpointsTest extends DebugRequestTestBase {
 	}
 
 	@Test
-	void aLogMessageIsNotSupported() throws IOException {
-		String path = script(FOUR_LINES);
+	void aLogPointSaysItsMessageAndTheScriptDoesNotStop() throws IOException {
+		String path = script("for i in 1 2 3; do\n  echo $i\ndone\n");
 		launch(path);
 		us.bringardner.fsh.dap.type.SourceBreakpoint sb = at(2);
-		sb.setLogMessage("x is {x}");
+		sb.setLogMessage("i is {i}, and ${i} again");
 		Breakpoint bp = ok(setBreakpointsRequest(path, sb), SetBreakpointsResponse.class).getBreakpoints().get(0);
-		assertFalse(bp.isVerified());
-		assertEquals("Log points are not supported.", bp.getMessage());
+		assertTrue(bp.isVerified(), String.valueOf(bp.getMessage()));
+		configurationDone();
+		List<us.bringardner.fsh.dap.base.BaseEvent> events = session.eventsUntil(us.bringardner.fsh.dap.event.TerminatedEvent.class);
+		StringBuilder console = new StringBuilder();
+		for(us.bringardner.fsh.dap.base.BaseEvent event : events) {
+			if( event instanceof us.bringardner.fsh.dap.event.OutputEvent && "console".equals(((us.bringardner.fsh.dap.event.OutputEvent) event).getCategory()) ) {
+				console.append(((us.bringardner.fsh.dap.event.OutputEvent) event).getOutput());
+			}
+			assertFalse(event instanceof us.bringardner.fsh.dap.event.StoppedEvent, "a log point doesn't stop");
+		}
+		assertEquals("i is 1, and 1 again\ni is 2, and 2 again\ni is 3, and 3 again\n", console.toString());
 	}
 
 	@Test
@@ -262,7 +271,7 @@ class SetBreakpointsTest extends DebugRequestTestBase {
 	}
 
 	@Test
-	void theCapabilitiesSayConditionsAreSupported() throws IOException {
+	void theCapabilitiesSayConditionsAndLogPointsAreSupported() throws IOException {
 		try( DapTestSession other = new DapTestSession() ) {
 			Initialize init = new Initialize();
 			init.setClientID("test");
@@ -271,8 +280,7 @@ class SetBreakpointsTest extends DebugRequestTestBase {
 					other.client.request(init, us.bringardner.fsh.dap.response.InitializeResponse.class);
 			assertEquals(Boolean.TRUE, response.getCapabilities().getSupportsConditionalBreakpoints());
 			assertEquals(Boolean.TRUE, response.getCapabilities().getSupportsHitConditionalBreakpoints());
-			assertTrue(response.getCapabilities().getSupportsLogPoints() == null
-					|| !response.getCapabilities().getSupportsLogPoints());
+			assertEquals(Boolean.TRUE, response.getCapabilities().getSupportsLogPoints());
 		}
 	}
 }

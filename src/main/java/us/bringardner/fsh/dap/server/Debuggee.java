@@ -379,9 +379,10 @@ public class Debuggee implements ScriptRun.Listener, DebugSession.Listener {
 				why = "The script runs with noDebug.";
 			} else if( line < 0 || line >= lines.length || !isStatementLine(lines[line]) ) {
 				why = "There is no statement on line "+sb.getLine()+".";
-			} else if( sb.getLogMessage() != null && !sb.getLogMessage().isBlank() ) {
-				why = "Log points are not supported.";
 			} else {
+				if( sb.getLogMessage() != null && !sb.getLogMessage().isBlank() ) {
+					bp.setLogMessage(logMessage(sb.getLogMessage()));
+				}
 				if( sb.getCondition() != null && !sb.getCondition().isBlank() ) {
 					bp.setConditional(true);
 					bp.setCondition(sb.getCondition().trim());
@@ -478,6 +479,11 @@ public class Debuggee implements ScriptRun.Listener, DebugSession.Listener {
 			answer.setVerified(true);
 		}
 		return ret;
+	}
+
+	// the engine says $name and ${name}; a client writes {name} (or {name[1]}): both are variables
+	private static String logMessage(String text) {
+		return text.replaceAll("(?<!\\$)\\{([A-Za-z_][A-Za-z0-9_]*(?:\\[[^\\]]*\\])?)\\}", "\\${$1}");
 	}
 
 	// a line a statement can start on: not empty and not a comment
@@ -654,6 +660,14 @@ public class Debuggee implements ScriptRun.Listener, DebugSession.Listener {
 
 	@Override
 	public void statement(int line, String text) {
+	}
+
+	@Override
+	public void logged(Breakpoint bp, int line, String message) {
+		OutputEvent event = new OutputEvent();
+		event.setCategory("console");
+		event.setOutput(message+"\n");
+		sendEvent(event);
 	}
 
 	@Override
