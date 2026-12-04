@@ -47,15 +47,28 @@ public class StopState {
 		static final int SCRIPT = 0;
 		static final int SHELL = 1;
 		static final int ELEMENTS = 2;
+		static final int LOCALS = 3;
+		static final int ARGUMENTS = 4;
+
+		// where the variables are: the running function's view (as fsh gives them), the ones
+		// outside every function, or the locals of a caller's frame (its index, 1 for the one that called the top)
+		static final int FLAT = -1;
+		static final int GLOBAL = -2;
 
 		final int kind;
 		final String root;
 		final List<String> path;
+		final int frame;
 
 		Container(int kind, String root, List<String> path) {
+			this(kind, root, path, FLAT);
+		}
+
+		Container(int kind, String root, List<String> path, int frame) {
 			this.kind = kind;
 			this.root = root;
 			this.path = path;
+			this.frame = frame;
 		}
 	}
 
@@ -162,10 +175,24 @@ public class StopState {
 			return null;
 		}
 		List<Scope> ret = new ArrayList<>();
-		if( frameId != TOP_FRAME ) {
+		int idx = (int) (frameId-TOP_FRAME);
+		if( idx != 0 ) {
+			// a caller: the locals and arguments of its call, or (the script itself, or a sourced file) the variables outside the functions
+			int count = ctx.callFrames.size();
+			if( idx < count ) {
+				ShellContext.FrameVariables fv = frameVariables(idx);
+				if( fv.function ) {
+					ret.add(scope("Locals", "locals", new Container(Container.LOCALS, null, List.of(), idx)));
+					if( !fv.arguments.isEmpty() ) {
+						ret.add(scope("Arguments", null, new Container(Container.ARGUMENTS, null, List.of(), idx)));
+					}
+					return ret;
+				}
+			}
+			ret.add(scope("Script", "locals", new Container(Container.SCRIPT, null, List.of(), Container.GLOBAL)));
+			ret.add(scope("Shell", null, new Container(Container.SHELL, null, List.of(), Container.GLOBAL)));
 			return ret;
 		}
-		Map<String, Object> variables = ctx.getVariables();
 		ret.add(scope("Script", "locals", new Container(Container.SCRIPT, null, List.of())));
 		ret.add(scope("Shell", null, new Container(Container.SHELL, null, List.of())));
 		return ret;
@@ -184,7 +211,22 @@ public class StopState {
 	// what the container holds now
 	private Entries entries(Container container) {
 		Entries ret = new Entries();
-		Map<String, Object> all = ctx.getVariables();
+		if( container.kind == Container.ARGUMENTS ) {
+			List<Object> arguments = frameVariables(container.frame).arguments;
+			for(int idx=0; idx < arguments.size(); idx++) {
+				ret.names.add(String.valueOf(idx+1));
+				ret.values.add(arguments.get(idx));
+			}
+			return ret;
+		}
+		Map<String, Object> all = variablesOf(container.frame);
+		if( container.kind == Container.LOCALS ) {
+			for(us.bringardner.fsh.debug.Variable v : DebugVariables.list(all)) {
+				ret.names.add(v.getName());
+				ret.values.add(v.getValue());
+			}
+			return ret;
+		}
 		if( container.kind != Container.ELEMENTS ) {
 			boolean shell = container.kind == Container.SHELL;
 			for(us.bringardner.fsh.debug.Variable v : DebugVariables.list(all, shell, shell)) {
@@ -211,6 +253,27 @@ public class StopState {
 			}
 		}
 		return ret;
+	}
+
+	// the variables of a frame (an index of 1 or more: its call's locals), the ones outside the functions, or the running function's as fsh gives them
+	private Map<String, Object> variablesOf(int frame) {
+		if( frame == Container.FLAT ) {
+			return ctx.getVariables();
+		}
+		if( frame == Container.GLOBAL ) {
+			return ctx.getGlobalVariables();
+		}
+		return frameVariables(frame).locals;
+	}
+
+	// what the call of a caller's frame (1 called the top frame) holds
+	private ShellContext.FrameVariables frameVariables(int frame) {
+		List<ShellContext.FrameVariables> all = ctx.getFrameVariables();
+		int at = all.size()-1-frame;
+		if( at < 0 || at >= all.size() ) {
+			return new ShellContext.FrameVariables(new java.util.TreeMap<>(), new ArrayList<>(), false);
+		}
+		return all.get(at);
 	}
 
 	// the element of an array (by its index) or an associative array (by its key), or null
@@ -282,7 +345,7 @@ public class StopState {
 				path.addAll(in.path);
 				path.add(name);
 			}
-			ret.setVariablesReference(reference(new Container(Container.ELEMENTS, root, path)));
+			ret.setVariablesReference(reference(new Container(Container.ELEMENTS, root, path, in.frame)));
 			if( value instanceof List<?> ) {
 				ret.setIndexedVariables((long) ((List<?>) value).size());
 			} else {
@@ -343,6 +406,40 @@ public class StopState {
 		return ret;
 	}
 
+	/**
+	 * What text is worth in a frame: in the top frame as evaluate(text) says; in a caller's frame
+	 * only a variable's name, looked up as fsh does (the frame's own locals, then those of the calls
+	 * that made it, then the variables outside the functions).
+	 *
+	 * @throws IllegalArgumentException with why there's no value, or if there is no such frame
+	 */
+	public synchronized Variable evaluate(long frameId, String text) {
+		int idx = (int) (frameId-TOP_FRAME);
+		if( idx < 0 || idx >= frameCount() ) {
+			throw new IllegalArgumentException("There is no frame "+frameId+".");
+		}
+		if( idx == 0 ) {
+			return evaluate(text);
+		}
+		String t = text == null ? "" : text.trim();
+		if( !Watchpoint.isValidName(t) || t.contains("[") ) {
+			throw new IllegalArgumentException("In a caller's frame only a variable's name can be evaluated.");
+		}
+		String name = Watchpoint.normalize(t);
+		int count = ctx.callFrames.size();
+		for(int frame=idx; frame < count; frame++) {
+			ShellContext.FrameVariables fv = frameVariables(frame);
+			if( fv.function && fv.locals.containsKey(name) ) {
+				return variable(new Container(Container.LOCALS, null, List.of(), frame), name, fv.locals.get(name));
+			}
+		}
+		Map<String, Object> globals = ctx.getGlobalVariables();
+		if( !globals.containsKey(name) ) {
+			throw new IllegalArgumentException(name+" isn't set");
+		}
+		return variable(new Container(Container.SCRIPT, null, List.of(), Container.GLOBAL), name, globals.get(name));
+	}
+
 	// One pair of quotes around the text is taken off a single value ("a b" sets a b), so a client
 	// can send text with spaces, or an empty one, as it is; an array or an associative array is
 	// edited as lines, and its text is left alone. (To set a value that has quotes around it,
@@ -370,6 +467,9 @@ public class StopState {
 		Container container = references.get(reference);
 		if( container == null ) {
 			return null;
+		}
+		if( container.frame != Container.FLAT ) {
+			throw new IllegalArgumentException("Only the variables of the top frame can be changed.");
 		}
 		Entries entries = entries(container);
 		int idx = entries.names.indexOf(name);

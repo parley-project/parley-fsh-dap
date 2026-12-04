@@ -195,7 +195,7 @@ class InspectRequestsTest extends DebugRequestTestBase {
 	}
 
 	@Test
-	void aCallersFrameHasNoScopesAndAnUnknownFrameIsAnError() throws IOException {
+	void anUnknownFrameIsAnError() throws IOException {
 		String path = script(FUNCTION);
 		launch(path);
 		setBreakpoints(path, 4);
@@ -203,12 +203,81 @@ class InspectRequestsTest extends DebugRequestTestBase {
 		nextStop();
 
 		assertEquals(2, scopes(1).getScopes().size());
-		assertTrue(scopes(2).getScopes().isEmpty());
 		Scopes request = new Scopes();
 		request.setFrameId(3);
 		assertError(session.client.request(request), "scopes", DapProcessor.ERROR_INVALID_ARGUMENTS, "invalidArguments");
 		request.setFrameId(0);
 		assertError(session.client.request(request), "scopes", DapProcessor.ERROR_INVALID_ARGUMENTS, "invalidArguments");
+	}
+
+	// n is global, and local to each call; line 8 is in g, which f called with arguments
+	private static final String CALLS = "n=global\nf() {\n  local n=outer\n  g one two\n}\ng() {\n  local n=inner\n  echo $1\n}\nf\n";
+
+	private void stopInG() throws IOException {
+		String path = script(CALLS);
+		launch(path);
+		setBreakpoints(path, 8);
+		configurationDone();
+		nextStop();
+	}
+
+	@Test
+	void aCallersFrameHasItsOwnLocalsAndArguments() throws IOException {
+		stopInG();
+		// g, f, then the script
+		assertEquals(3, stack().getStackFrames().size());
+
+		List<Scope> g = scopes(1).getScopes();
+		assertEquals(List.of("Script", "Shell"), g.stream().map(Scope::getName).collect(Collectors.toList()));
+
+		List<Scope> f = scopes(2).getScopes();
+		assertEquals(List.of("Locals"), f.stream().map(Scope::getName).collect(Collectors.toList()));
+		assertEquals("locals", f.get(0).getPresentationHint());
+		List<Variable> fLocals = variables(f.get(0).getVariablesReference());
+		assertEquals(List.of("n"), fLocals.stream().map(Variable::getName).collect(Collectors.toList()));
+		// (the top frame sees the inner n only: this is the caller's)
+		assertEquals("outer", named(fLocals, "n").getValue());
+		assertEquals("inner", named(variables(g.get(0).getVariablesReference()), "n").getValue());
+	}
+
+	@Test
+	void theScriptFrameHasTheVariablesOutsideTheFunctions() throws IOException {
+		stopInG();
+		List<Scope> main = scopes(3).getScopes();
+		assertEquals(List.of("Script", "Shell"), main.stream().map(Scope::getName).collect(Collectors.toList()));
+		List<Variable> script = variables(main.get(0).getVariablesReference());
+		assertEquals("global", named(script, "n").getValue());
+		// (g's arguments are g's, not the script's)
+		for(Variable v : script) {
+			assertFalse(v.getName().equals("$1"), "$1 is g's");
+		}
+		named(variables(main.get(1).getVariablesReference()), "$0");
+	}
+
+	@Test
+	void aCallersArgumentsAreItsOwn() throws IOException {
+		String path = script("f() {\n  g\n}\ng() {\n  echo in g\n}\nf a \"b c\"\n");
+		launch(path);
+		setBreakpoints(path, 5);
+		configurationDone();
+		nextStop();
+		List<Scope> f = scopes(2).getScopes();
+		assertEquals(List.of("Locals", "Arguments"), f.stream().map(Scope::getName).collect(Collectors.toList()));
+		List<Variable> arguments = variables(f.get(1).getVariablesReference());
+		assertEquals(List.of("1", "2"), arguments.stream().map(Variable::getName).collect(Collectors.toList()));
+		assertEquals("a", arguments.get(0).getValue());
+		assertEquals("b c", arguments.get(1).getValue());
+	}
+
+	@Test
+	void aCallersVariablesCannotBeChanged() throws IOException {
+		stopInG();
+		Scope locals = scopes(2).getScopes().get(0);
+		SetVariable request = new SetVariable();
+		request.setVariablesReference(locals.getVariablesReference());
+		request.setArgName("n");
+		request.setValue("x");
+		assertError(session.client.request(request), "setVariable", DapProcessor.ERROR_CANNOT_SET, "cannotSet");
 	}
 
 	@Test

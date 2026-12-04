@@ -175,15 +175,40 @@ class EvaluateAndSetTest extends DebugRequestTestBase {
 		top.setFrameId(1L);
 		assertEquals("5", ok(top, EvaluateResponse.class).getResult());
 
-		// the caller's variables are not there to look at
+		// the script's frame: n is not a variable outside the function
 		Evaluate caller = evaluate("n", "watch");
 		caller.setFrameId(2L);
-		BaseDapResponse response = session.client.request(caller);
-		assertError(response, "evaluate", DapProcessor.ERROR_CANNOT_EVALUATE, "cannotEvaluate");
+		assertError(session.client.request(caller), "evaluate", DapProcessor.ERROR_CANNOT_EVALUATE, "cannotEvaluate");
 
 		Evaluate none = evaluate("n", "watch");
 		none.setFrameId(9L);
 		assertError(session.client.request(none), "evaluate", DapProcessor.ERROR_INVALID_ARGUMENTS, "invalidArguments");
+	}
+
+	@Test
+	void aCallersFrameLooksUpAVariablesNameAsFshDoes() throws IOException {
+		// g is called by f: n is the one of f's call, m the script's; the top frame sees g's own
+		stopAt("n=global\nm=5\nf() {\n  local n=outer\n  g\n}\ng() {\n  local n=inner\n  echo $n\n}\nf\n", 9);
+		Evaluate top = evaluate("n", "watch");
+		top.setFrameId(1L);
+		assertEquals("inner", ok(top, EvaluateResponse.class).getResult());
+		Evaluate caller = evaluate("n", "watch");
+		caller.setFrameId(2L);
+		assertEquals("outer", ok(caller, EvaluateResponse.class).getResult());
+		Evaluate script = evaluate("n", "watch");
+		script.setFrameId(3L);
+		assertEquals("global", ok(script, EvaluateResponse.class).getResult());
+		// (a caller's call sees the script's variables too)
+		Evaluate outside = evaluate("m", "watch");
+		outside.setFrameId(2L);
+		assertEquals("5", ok(outside, EvaluateResponse.class).getResult());
+		// only a name, in a caller's frame
+		Evaluate text = evaluate("$((m+1))", "watch");
+		text.setFrameId(2L);
+		assertError(session.client.request(text), "evaluate", DapProcessor.ERROR_CANNOT_EVALUATE, "cannotEvaluate");
+		Evaluate unset = evaluate("nothing", "watch");
+		unset.setFrameId(2L);
+		assertError(session.client.request(unset), "evaluate", DapProcessor.ERROR_CANNOT_EVALUATE, "cannotEvaluate");
 	}
 
 	// ---- setVariable

@@ -85,16 +85,9 @@ public class Evaluate extends AbstractDapRequest {
 			dap.sendError(DapProcessor.ERROR_INVALID_ARGUMENTS, "invalidArguments", "There is no frame "+frameId+".", true);
 			return;
 		}
-		if( frameId != null && frameId != StopState.TOP_FRAME ) {
-			// fsh keeps the variables of the running function only
-			dap.sendError(DapProcessor.ERROR_CANNOT_EVALUATE, "cannotEvaluate",
-					"Only the top frame has variables to evaluate in.", true);
-			return;
-		}
-
 		Variable value;
 		try {
-			value = stop.evaluate(expression);
+			value = frameId == null ? stop.evaluate(expression) : stop.evaluate(frameId, expression);
 		} catch (IllegalArgumentException e) {
 			dap.sendError(DapProcessor.ERROR_CANNOT_EVALUATE, "cannotEvaluate", e.getMessage(), true);
 			return;
