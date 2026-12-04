@@ -300,6 +300,22 @@ public class StopState {
 		return in.path.isEmpty() ? "${"+in.root+"["+name+"]}" : null;
 	}
 
+	/**
+	 * The variable a data breakpoint on a variable of this stop watches: its own name for one of
+	 * the scopes, and for an element of an array or an associative array the array's (the engine
+	 * sees an element's access as the array's).
+	 * @param reference the container the variable is in
+	 * @return null if the reference is not one of this stop's or the name is not a variable's
+	 */
+	public synchronized String watchName(long reference, String name) {
+		Container container = references.get(reference);
+		if( container == null ) {
+			return null;
+		}
+		String ret = container.kind == Container.ELEMENTS ? container.root : Watchpoint.normalize(name);
+		return Watchpoint.isValidName(ret) ? ret : null;
+	}
+
 	// ---- evaluate and setVariable
 
 	/**

@@ -1,11 +1,15 @@
 package us.bringardner.fsh.dap.request;
 
 import java.io.IOException;
+import us.bringardner.fsh.dap.server.DapProcessor;
+import us.bringardner.fsh.dap.server.Debuggee;
 
 import us.bringardner.fsh.dap.base.AbstractDapRequest;
 import us.bringardner.parley.net.server.ICommandProcessor;
 import us.bringardner.parley.net.server.IRequestContext;
 import java.util.Map;
+import us.bringardner.fsh.dap.response.DataBreakpointInfoResponse;
+import us.bringardner.fsh.debug.Watchpoint;
 import us.bringardner.fsh.dap.protocol.JsonFields;
 import us.bringardner.parley.dap.json.JsonException;
 import us.bringardner.parley.dap.json.JsonValues;
@@ -67,7 +71,36 @@ public class DataBreakpointInfo extends AbstractDapRequest {
 
 	@Override
 	public void execute(ICommandProcessor processor, IRequestContext context) throws IOException {
-		throw new UnsupportedOperationException(NAME + " is not implemented");
+		DapProcessor dap = dapProcessor(processor);
+		Debuggee debuggee = dap.requireDebugging();
+		if( debuggee == null ) {
+			return;
+		}
+		String variable;
+		if( variablesReference != null && variablesReference > 0 ) {
+			// a variable the client got from `variables`: it has to be of the stop it is at
+			if( !debuggee.isStopped() ) {
+				dap.sendError(DapProcessor.ERROR_NOT_STOPPED, "notStopped", "The program is not stopped.", true);
+				return;
+			}
+			variable = debuggee.getStop().watchName(variablesReference, argName);
+		} else {
+			// a name, as the script writes it (x, $x, ${x} or x[1])
+			variable = Watchpoint.isValidName(argName) ? Watchpoint.normalize(argName) : null;
+		}
+		DataBreakpointInfoResponse response = new DataBreakpointInfoResponse();
+		response.setRequest(this);
+		response.setSuccess(true);
+		if( variable == null ) {
+			response.setDataId(null);
+			response.setDescription("'"+argName+"' is not a variable that can be watched.");
+		} else {
+			response.setDataId(variable);
+			response.setDescription("The variable "+variable+(variablesReference != null && variablesReference > 0 && !variable.equals(Watchpoint.normalize(argName)) ? " (an element of it)" : ""));
+			response.setAccessTypes(java.util.List.of("read", "write", "readWrite"));
+			response.setCanPersist(false);
+		}
+		dap.send(response);
 	}
 
 	public Long getVariablesReference() {

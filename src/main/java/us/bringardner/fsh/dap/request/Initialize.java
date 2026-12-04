@@ -140,6 +140,7 @@ public class Initialize extends AbstractDapRequest {
 		capabilities.setSupportsEvaluateForHovers(true);
 		capabilities.setSupportsSetVariable(true);
 		capabilities.setSupportsLoadedSourcesRequest(true);
+		capabilities.setSupportsDataBreakpoints(true);
 		response.setCapabilities(capabilities);
 		dap.send(response);
 

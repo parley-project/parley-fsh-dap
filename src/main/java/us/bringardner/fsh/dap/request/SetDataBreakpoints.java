@@ -1,11 +1,14 @@
 package us.bringardner.fsh.dap.request;
 
 import java.io.IOException;
+import us.bringardner.fsh.dap.server.DapProcessor;
+import us.bringardner.fsh.dap.server.Debuggee;
 
 import us.bringardner.fsh.dap.base.AbstractDapRequest;
 import us.bringardner.parley.net.server.ICommandProcessor;
 import us.bringardner.parley.net.server.IRequestContext;
 import java.util.List;
+import us.bringardner.fsh.dap.response.SetDataBreakpointsResponse;
 import java.util.Map;
 import us.bringardner.fsh.dap.type.DataBreakpoint;
 import us.bringardner.parley.dap.json.JsonException;
@@ -36,7 +39,17 @@ public class SetDataBreakpoints extends AbstractDapRequest {
 
 	@Override
 	public void execute(ICommandProcessor processor, IRequestContext context) throws IOException {
-		throw new UnsupportedOperationException(NAME + " is not implemented");
+		DapProcessor dap = dapProcessor(processor);
+		Debuggee debuggee = dap.getDebuggee();
+		if( debuggee == null ) {
+			dap.sendError(DapProcessor.ERROR_NOT_LAUNCHED, "notLaunched", "No program was launched.", true);
+			return;
+		}
+		SetDataBreakpointsResponse response = new SetDataBreakpointsResponse();
+		response.setRequest(this);
+		response.setSuccess(true);
+		response.setBreakpoints(debuggee.setDataBreakpoints(breakpoints));
+		dap.send(response);
 	}
 
 	public List<DataBreakpoint> getBreakpoints() {

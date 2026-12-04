@@ -18,11 +18,13 @@ import us.bringardner.fsh.dap.event.ExitedEvent;
 import us.bringardner.fsh.dap.event.OutputEvent;
 import us.bringardner.fsh.dap.event.StoppedEvent;
 import us.bringardner.fsh.dap.event.TerminatedEvent;
+import us.bringardner.fsh.dap.type.DataBreakpoint;
 import us.bringardner.fsh.dap.type.Source;
 import us.bringardner.fsh.dap.type.SourceBreakpoint;
 import us.bringardner.fsh.debug.Breakpoint;
 import us.bringardner.fsh.debug.DebugSession;
 import us.bringardner.fsh.debug.ScriptRun;
+import us.bringardner.fsh.debug.Watchpoint;
 
 /**
  * The script a client launched, run by parley-fsh-debug's ScriptRun (and a DebugSession unless
@@ -72,6 +74,12 @@ public class Debuggee implements ScriptRun.Listener, DebugSession.Listener {
 	private volatile String nextStopReason;
 	// the first stop of a stopOnEntry launch is the entry's
 	private volatile boolean entryStopped;
+	// the data breakpoints the client set (the engine's watchpoints), with the id each was answered with
+	private final Map<Watchpoint, Long> watchIds = new ConcurrentHashMap<>();
+	private static final java.util.concurrent.atomic.AtomicLong WATCH_ID = new java.util.concurrent.atomic.AtomicLong(1_000_000_000L);
+	// the access that is stopping the script, between the engine's watchpointHit and its paused
+	private volatile Watchpoint watchHit;
+	private volatile String watchText;
 	// what the client can look at while the script is stopped; null while it runs
 	private volatile StopState stop;
 
@@ -221,8 +229,11 @@ public class Debuggee implements ScriptRun.Listener, DebugSession.Listener {
 	public synchronized void detach() {
 		peer = null;
 		breakpoints.clear();
+		watchIds.clear();
+		watchHit = null;
 		nextStopReason = null;
 		if( debug != null ) {
+			debug.getWatchpoints().clear();
 			// (not active: no breakpoint, step or pause stops it; and a stop it is at ends)
 			debug.setActive(false);
 			debug.resume();
@@ -399,6 +410,54 @@ public class Debuggee implements ScriptRun.Listener, DebugSession.Listener {
 		return ret;
 	}
 
+	/**
+	 * Replaces the data breakpoints the client set with these (as `setDataBreakpoints` says): a
+	 * variable the script stops at when it reads it, writes it (sets or unsets it) or either. A
+	 * `dataId` is a variable's name, as `dataBreakpointInfo` gives it. A breakpoint that can't stop
+	 * the script (not a variable, a condition or hit condition, an access of another kind, or
+	 * `noDebug`) is answered as not verified, with why.
+	 *
+	 * @return one answer for each breakpoint, in the same order
+	 */
+	public List<us.bringardner.fsh.dap.type.Breakpoint> setDataBreakpoints(List<DataBreakpoint> asked) {
+		List<us.bringardner.fsh.dap.type.Breakpoint> ret = new ArrayList<>();
+		if( debug != null ) {
+			debug.getWatchpoints().clear();
+		}
+		watchIds.clear();
+		if( asked == null ) {
+			return ret;
+		}
+		for(DataBreakpoint db : asked) {
+			us.bringardner.fsh.dap.type.Breakpoint answer = new us.bringardner.fsh.dap.type.Breakpoint();
+			ret.add(answer);
+			String access = db.getAccessType() == null ? "write" : db.getAccessType();
+			String why = null;
+			if( debug == null ) {
+				why = "The script runs with noDebug.";
+			} else if( db.getDataId() == null || !Watchpoint.isValidName(db.getDataId()) ) {
+				why = "'"+db.getDataId()+"' is not a variable.";
+			} else if( !access.equals("read") && !access.equals("write") && !access.equals("readWrite") ) {
+				why = "The access type must be read, write or readWrite: "+access;
+			} else if( (db.getCondition() != null && !db.getCondition().isBlank())
+					|| (db.getHitCondition() != null && !db.getHitCondition().isBlank()) ) {
+				why = "A data breakpoint has no condition or hit condition.";
+			}
+			if( why != null ) {
+				answer.setVerified(false);
+				answer.setMessage(why);
+				continue;
+			}
+			Watchpoint wp = new Watchpoint(db.getDataId(), !access.equals("write"), !access.equals("read"));
+			long id = WATCH_ID.incrementAndGet();
+			watchIds.put(wp, id);
+			debug.getWatchpoints().add(wp);
+			answer.setId(id);
+			answer.setVerified(true);
+		}
+		return ret;
+	}
+
 	// a line a statement can start on: not empty and not a comment
 	private static boolean isStatementLine(String text) {
 		String t = text.trim();
@@ -538,7 +597,16 @@ public class Debuggee implements ScriptRun.Listener, DebugSession.Listener {
 		Breakpoint hit = breakpoints.get(line);
 		String requested = nextStopReason;
 		nextStopReason = null;
-		if( entryLine >= 0 && !entryStopped && line == entryLine ) {
+		Watchpoint watch = watchHit;
+		watchHit = null;
+		if( watch != null ) {
+			event.setReason("data breakpoint");
+			event.setDescription(watchText);
+			Long id = watchIds.get(watch);
+			if( id != null ) {
+				event.setHitBreakpointIds(List.of(id));
+			}
+		} else if( entryLine >= 0 && !entryStopped && line == entryLine ) {
 			entryStopped = true;
 			event.setReason("entry");
 		} else if( requested == null || (hit != null && hit.isEnabled(false) && !requested.equals("pause")) ) {
@@ -553,6 +621,13 @@ public class Debuggee implements ScriptRun.Listener, DebugSession.Listener {
 		event.setThreadId(THREAD_ID);
 		event.setAllThreadsStopped(true);
 		sendEvent(event);
+	}
+
+	@Override
+	public void watchpointHit(Watchpoint wp, String name, boolean write, Object value) {
+		// (the engine's paused() follows, on this thread)
+		watchText = DebugSession.describeHit(name, write, value);
+		watchHit = wp;
 	}
 
 	@Override
