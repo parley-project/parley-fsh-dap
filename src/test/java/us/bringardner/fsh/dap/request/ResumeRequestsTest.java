@@ -181,6 +181,33 @@ class ResumeRequestsTest extends DebugRequestTestBase {
 	}
 
 	@Test
+	void stepInStopsAtOneStatementOfALineThatHasSeveral() throws IOException {
+		launch(script("x=1; y=2; z=3\necho done\n"), "stopOnEntry", true);
+		configurationDone();
+		nextStop();
+		// (the entry, and any stop that isn't a Step Into: the whole line)
+		assertEquals(null, topFrame().getEndColumn());
+
+		// the second statement, y=2: columns start at 1 and the end is just past it
+		ok(stepIn(), StepInResponse.class);
+		assertEquals("step", nextStop().getReason());
+		us.bringardner.fsh.dap.type.StackFrame frame = topFrame();
+		assertEquals(1, frame.getLine());
+		assertEquals(6, frame.getColumn());
+		assertEquals(Long.valueOf(1), frame.getEndLine());
+		assertEquals(Long.valueOf(9), frame.getEndColumn());
+
+		// the line's last statement, then the next line: the whole of it
+		ok(stepIn(), StepInResponse.class);
+		nextStop();
+		assertEquals(11, topFrame().getColumn());
+		ok(stepIn(), StepInResponse.class);
+		nextStop();
+		assertEquals(2, topFrame().getLine());
+		assertEquals(null, topFrame().getEndColumn());
+	}
+
+	@Test
 	void theEntryStopsOnlyOnce() throws IOException {
 		// line 1 comes round again, in a loop
 		launch(script("for i in 1 2; do\n  echo $i\ndone\n"), "stopOnEntry", true);

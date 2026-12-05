@@ -145,6 +145,13 @@ abstract class DebugRequestTestBase {
 		return response.getStackFrames().get(0).getLine();
 	}
 
+	/** The top frame of the stopped script. */
+	us.bringardner.fsh.dap.type.StackFrame topFrame() throws IOException {
+		StackTrace request = new StackTrace();
+		request.setThreadId(1);
+		return ok(request, StackTraceResponse.class).getStackFrames().get(0);
+	}
+
 	/** What the script printed in the events: the text of the `stdout` output events. */
 	static String stdout(List<BaseEvent> events) {
 		StringBuilder ret = new StringBuilder();

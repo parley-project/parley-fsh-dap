@@ -13,6 +13,7 @@ import us.bringardner.fsh.dap.type.Scope;
 import us.bringardner.fsh.dap.type.Source;
 import us.bringardner.fsh.dap.type.StackFrame;
 import us.bringardner.fsh.dap.type.Variable;
+import us.bringardner.fsh.debug.DebugSession;
 import us.bringardner.fsh.debug.DebugVariables;
 import us.bringardner.fsh.debug.Watchpoint;
 
@@ -42,6 +43,8 @@ public class StopState {
 	private final Path program;
 	private final boolean linesStartAt1;
 	private final boolean columnsStartAt1;
+	// the one statement of the line Step Into stopped at, or null for the whole line
+	private final DebugSession.Statement statement;
 
 	// what a variables reference stands for: a scope, or the elements of the value of the
 	// variable named root (then the key of each element down to the value, for one in another)
@@ -90,6 +93,16 @@ public class StopState {
 	 * @param program the script's file
 	 */
 	public StopState(int line, ShellContext ctx, Path program, boolean linesStartAt1, boolean columnsStartAt1) {
+		this(line, ctx, program, linesStartAt1, columnsStartAt1, null);
+	}
+
+	/**
+	 * @param statement the statement Step Into stopped at when its line has others (the top frame then covers just
+	 * that statement: its column and end column), or null for the whole line
+	 */
+	public StopState(int line, ShellContext ctx, Path program, boolean linesStartAt1, boolean columnsStartAt1,
+			DebugSession.Statement statement) {
+		this.statement = statement;
 		this.line = line;
 		this.ctx = ctx;
 		this.program = program;
@@ -138,6 +151,13 @@ public class StopState {
 			frame.setSource(sourceOf(file));
 			frame.setLine(frameLine);
 			frame.setColumn(columnsStartAt1 ? 1 : 0);
+			if( idx == 0 && statement != null ) {
+				// (the statement's range, on the line: the end column is just past it)
+				int base = columnsStartAt1 ? 1 : 0;
+				frame.setColumn(statement.column+base);
+				frame.setEndLine(frameLine);
+				frame.setEndColumn((long) statement.column+statement.length+base);
+			}
 			ret.add(frame);
 		}
 		return ret;

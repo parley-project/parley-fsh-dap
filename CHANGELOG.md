@@ -6,6 +6,12 @@ First version: moved from the TestMBean sandbox (branch4). The data model, the a
 breakpoints, stepping, stack, scopes, variables, evaluate, setVariable, source) and `DapClient` /
 `AsyncDapClient`.
 
+### Added (2026-12-05: the statement Step Into stopped at)
+
+- When Step Into stops at one statement of a line that has several (`x=1; y=2; z=3`), the top stack frame covers just that
+  statement: `column` is its start and `endLine`/`endColumn` its end (just past it), as the engine's `DebugSession.pausedStatement` says.
+  Any other stop (a breakpoint, Step Over, entry) still has no `endColumn`: the whole line.
+
 ### Added (2026-12-04: restart a hosted script)
 
 - `restart` also works for a script a host made (fshdb --listen): `DebuggeeHost.restart(session)` makes the script again on

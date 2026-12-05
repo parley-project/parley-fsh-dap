@@ -643,7 +643,7 @@ public class Debuggee implements ScriptRun.Listener, DebugSession.Listener {
 		DebuggeePeer debugger = peer;
 		boolean linesStartAt1 = debugger == null || debugger.linesStartAt1();
 		boolean columnsStartAt1 = debugger == null || debugger.columnsStartAt1();
-		stop = new StopState(line, ctx, programPath(), linesStartAt1, columnsStartAt1);
+		stop = new StopState(line, ctx, programPath(), linesStartAt1, columnsStartAt1, debug == null ? null : debug.pausedStatement());
 
 		StoppedEvent event = new StoppedEvent();
 		Breakpoint hit = breakpoints.get(line);
