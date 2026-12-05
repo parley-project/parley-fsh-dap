@@ -50,9 +50,8 @@ import us.bringardner.fsh.dap.request.TerminateThreads;
 import us.bringardner.fsh.dap.request.Threads;
 import us.bringardner.fsh.dap.request.Variables;
 import us.bringardner.fsh.dap.request.WriteMemory;
-import us.bringardner.parley.dap.json.Json;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.PlainJson;
+import us.bringardner.parley.json.JsonException;
 import us.bringardner.parley.net.server.AbstractCommandFactory;
 import us.bringardner.parley.net.server.ICommand;
 import us.bringardner.parley.net.server.IRequestContext;
@@ -133,8 +132,8 @@ public class DapCommandFactory extends AbstractCommandFactory {
 	 * @throws JsonException if the text is not valid JSON or a member has the wrong type
 	 */
 	public AbstractDapRequest createRequest(String line) throws JsonException {
-		Map<String, Object> json = Json.parseObject(line);
-		String command = JsonValues.string(json.get("command"), "command");
+		Map<String, Object> json = PlainJson.parseObject(line);
+		String command = PlainJson.string(json.get("command"), "command");
 		Supplier<? extends AbstractDapRequest> maker = command == null ? null : makers.get(command);
 		if (maker == null) {
 			return null;

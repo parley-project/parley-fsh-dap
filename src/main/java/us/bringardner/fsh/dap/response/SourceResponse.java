@@ -3,8 +3,8 @@ package us.bringardner.fsh.dap.response;
 import java.util.Map;
 
 import us.bringardner.fsh.dap.base.BaseDapResponse;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * Response to `source` request.
@@ -39,14 +39,14 @@ public class SourceResponse extends BaseDapResponse {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "content", content);
-		JsonValues.put(body, "mimeType", mimeType);
+		PlainJson.put(body, "content", content);
+		PlainJson.put(body, "mimeType", mimeType);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
-		content = JsonValues.string(body.get("content"), "body.content");
-		mimeType = JsonValues.string(body.get("mimeType"), "body.mimeType");
+		content = PlainJson.string(body.get("content"), "body.content");
+		mimeType = PlainJson.string(body.get("mimeType"), "body.mimeType");
 	}
 
 	@Override

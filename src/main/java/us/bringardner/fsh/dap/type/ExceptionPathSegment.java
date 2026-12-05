@@ -4,15 +4,15 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValue;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.JsonConvertible;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * An `ExceptionPathSegment` represents a segment in a path that is used to match leafs or nodes in a tree of exceptions.
  * If a segment consists of more than one name, it matches the names provided if `negate` is false or missing, or it matches anything except the names provided if `negate` is true.
  */
-public class ExceptionPathSegment implements JsonValue {
+public class ExceptionPathSegment implements JsonConvertible {
 
 	/**
 	 * If false or missing this segment matches the names provided, otherwise it matches anything except the names provided.
@@ -43,8 +43,8 @@ public class ExceptionPathSegment implements JsonValue {
 	@Override
 	public Object toJson() {
 		Map<String, Object> json = new LinkedHashMap<>();
-		JsonValues.put(json, "negate", negate);
-		JsonValues.put(json, "names", names);
+		PlainJson.put(json, "negate", negate);
+		PlainJson.put(json, "names", names);
 		return json;
 	}
 
@@ -53,10 +53,10 @@ public class ExceptionPathSegment implements JsonValue {
 		if (value == null) {
 			return null;
 		}
-		Map<String, Object> json = JsonValues.object(value, what);
+		Map<String, Object> json = PlainJson.object(value, what);
 		ExceptionPathSegment ret = new ExceptionPathSegment();
-		ret.negate = JsonValues.bool(json.get("negate"), what + ".negate");
-		ret.names = JsonValues.list(json.get("names"), what + ".names", JsonValues::string);
+		ret.negate = PlainJson.bool(json.get("negate"), what + ".negate");
+		ret.names = PlainJson.list(json.get("names"), what + ".names", PlainJson::string);
 		return ret;
 	}
 

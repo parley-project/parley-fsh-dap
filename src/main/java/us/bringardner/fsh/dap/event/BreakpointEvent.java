@@ -4,8 +4,8 @@ import java.util.Map;
 
 import us.bringardner.fsh.dap.base.BaseEvent;
 import us.bringardner.fsh.dap.type.Breakpoint;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * The event indicates that some information about a breakpoint has changed. While debug adapters may notify the clients of `changed` breakpoints using this event, clients should continue to use the breakpoint's original properties when updating a source's breakpoints in the `breakpoint` request.
@@ -47,13 +47,13 @@ public class BreakpointEvent extends BaseEvent {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "reason", reason);
-		JsonValues.put(body, "breakpoint", breakpoint);
+		PlainJson.put(body, "reason", reason);
+		PlainJson.put(body, "breakpoint", breakpoint);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
-		reason = JsonValues.string(body.get("reason"), "body.reason");
+		reason = PlainJson.string(body.get("reason"), "body.reason");
 		breakpoint = Breakpoint.fromJson(body.get("breakpoint"), "body.breakpoint");
 	}
 

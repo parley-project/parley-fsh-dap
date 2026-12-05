@@ -5,8 +5,8 @@ import java.util.Map;
 
 import us.bringardner.fsh.dap.base.BaseDapResponse;
 import us.bringardner.fsh.dap.type.DisassembledInstruction;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * Response to `disassemble` request.
@@ -28,12 +28,12 @@ public class DisassembleResponse extends BaseDapResponse {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "instructions", instructions);
+		PlainJson.put(body, "instructions", instructions);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
-		instructions = JsonValues.list(body.get("instructions"), "body.instructions", DisassembledInstruction::fromJson);
+		instructions = PlainJson.list(body.get("instructions"), "body.instructions", DisassembledInstruction::fromJson);
 	}
 
 }

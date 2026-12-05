@@ -4,14 +4,14 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import us.bringardner.fsh.dap.protocol.JsonFields;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValue;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.JsonConvertible;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * A Stackframe contains the source location.
  */
-public class StackFrame implements JsonValue {
+public class StackFrame implements JsonConvertible {
 
 	/**
 	 * An identifier for the stack frame. It must be unique across all threads.
@@ -161,17 +161,17 @@ public class StackFrame implements JsonValue {
 	@Override
 	public Object toJson() {
 		Map<String, Object> json = new LinkedHashMap<>();
-		JsonValues.put(json, "id", id);
-		JsonValues.put(json, "name", name);
-		JsonValues.put(json, "source", source);
-		JsonValues.put(json, "line", line);
-		JsonValues.put(json, "column", column);
-		JsonValues.put(json, "endLine", endLine);
-		JsonValues.put(json, "endColumn", endColumn);
-		JsonValues.put(json, "canRestart", canRestart);
-		JsonValues.put(json, "instructionPointerReference", instructionPointerReference);
-		JsonValues.put(json, "moduleId", moduleId);
-		JsonValues.put(json, "presentationHint", presentationHint);
+		PlainJson.put(json, "id", id);
+		PlainJson.put(json, "name", name);
+		PlainJson.put(json, "source", source);
+		PlainJson.put(json, "line", line);
+		PlainJson.put(json, "column", column);
+		PlainJson.put(json, "endLine", endLine);
+		PlainJson.put(json, "endColumn", endColumn);
+		PlainJson.put(json, "canRestart", canRestart);
+		PlainJson.put(json, "instructionPointerReference", instructionPointerReference);
+		PlainJson.put(json, "moduleId", moduleId);
+		PlainJson.put(json, "presentationHint", presentationHint);
 		return json;
 	}
 
@@ -180,19 +180,19 @@ public class StackFrame implements JsonValue {
 		if (value == null) {
 			return null;
 		}
-		Map<String, Object> json = JsonValues.object(value, what);
+		Map<String, Object> json = PlainJson.object(value, what);
 		StackFrame ret = new StackFrame();
 		ret.id = JsonFields.readRequiredLong(json.get("id"), what + ".id");
-		ret.name = JsonValues.string(json.get("name"), what + ".name");
+		ret.name = PlainJson.string(json.get("name"), what + ".name");
 		ret.source = Source.fromJson(json.get("source"), what + ".source");
 		ret.line = JsonFields.readRequiredLong(json.get("line"), what + ".line");
 		ret.column = JsonFields.readRequiredLong(json.get("column"), what + ".column");
 		ret.endLine = JsonFields.readLong(json.get("endLine"), what + ".endLine");
 		ret.endColumn = JsonFields.readLong(json.get("endColumn"), what + ".endColumn");
-		ret.canRestart = JsonValues.bool(json.get("canRestart"), what + ".canRestart");
-		ret.instructionPointerReference = JsonValues.string(json.get("instructionPointerReference"), what + ".instructionPointerReference");
-		ret.moduleId = JsonValues.any(json.get("moduleId"), what + ".moduleId");
-		ret.presentationHint = JsonValues.string(json.get("presentationHint"), what + ".presentationHint");
+		ret.canRestart = PlainJson.bool(json.get("canRestart"), what + ".canRestart");
+		ret.instructionPointerReference = PlainJson.string(json.get("instructionPointerReference"), what + ".instructionPointerReference");
+		ret.moduleId = PlainJson.any(json.get("moduleId"), what + ".moduleId");
+		ret.presentationHint = PlainJson.string(json.get("presentationHint"), what + ".presentationHint");
 		return ret;
 	}
 

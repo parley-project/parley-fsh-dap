@@ -10,8 +10,8 @@ import us.bringardner.fsh.dap.server.LaunchSettings;
 import us.bringardner.parley.net.server.ICommandProcessor;
 import us.bringardner.parley.net.server.IRequestContext;
 import java.util.Map;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * Restarts a debug session. Clients should only call this request if the corresponding capability `supportsRestartRequest` is true.
@@ -105,12 +105,12 @@ public class Restart extends AbstractDapRequest {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "arguments", arguments);
+		PlainJson.put(body, "arguments", arguments);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
-		arguments = JsonValues.any(body.get("arguments"), "arguments.arguments");
+		arguments = PlainJson.any(body.get("arguments"), "arguments.arguments");
 	}
 
 }

@@ -3,14 +3,14 @@ package us.bringardner.fsh.dap.type;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValue;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.JsonConvertible;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * Provides formatting information for a stack frame.
  */
-public class StackFrameFormat implements JsonValue {
+public class StackFrameFormat implements JsonConvertible {
 
 	/**
 	 * Display the value in hex.
@@ -119,14 +119,14 @@ public class StackFrameFormat implements JsonValue {
 	@Override
 	public Object toJson() {
 		Map<String, Object> json = new LinkedHashMap<>();
-		JsonValues.put(json, "hex", hex);
-		JsonValues.put(json, "parameters", parameters);
-		JsonValues.put(json, "parameterTypes", parameterTypes);
-		JsonValues.put(json, "parameterNames", parameterNames);
-		JsonValues.put(json, "parameterValues", parameterValues);
-		JsonValues.put(json, "line", line);
-		JsonValues.put(json, "module", module);
-		JsonValues.put(json, "includeAll", includeAll);
+		PlainJson.put(json, "hex", hex);
+		PlainJson.put(json, "parameters", parameters);
+		PlainJson.put(json, "parameterTypes", parameterTypes);
+		PlainJson.put(json, "parameterNames", parameterNames);
+		PlainJson.put(json, "parameterValues", parameterValues);
+		PlainJson.put(json, "line", line);
+		PlainJson.put(json, "module", module);
+		PlainJson.put(json, "includeAll", includeAll);
 		return json;
 	}
 
@@ -135,16 +135,16 @@ public class StackFrameFormat implements JsonValue {
 		if (value == null) {
 			return null;
 		}
-		Map<String, Object> json = JsonValues.object(value, what);
+		Map<String, Object> json = PlainJson.object(value, what);
 		StackFrameFormat ret = new StackFrameFormat();
-		ret.hex = JsonValues.bool(json.get("hex"), what + ".hex");
-		ret.parameters = JsonValues.bool(json.get("parameters"), what + ".parameters");
-		ret.parameterTypes = JsonValues.bool(json.get("parameterTypes"), what + ".parameterTypes");
-		ret.parameterNames = JsonValues.bool(json.get("parameterNames"), what + ".parameterNames");
-		ret.parameterValues = JsonValues.bool(json.get("parameterValues"), what + ".parameterValues");
-		ret.line = JsonValues.bool(json.get("line"), what + ".line");
-		ret.module = JsonValues.bool(json.get("module"), what + ".module");
-		ret.includeAll = JsonValues.bool(json.get("includeAll"), what + ".includeAll");
+		ret.hex = PlainJson.bool(json.get("hex"), what + ".hex");
+		ret.parameters = PlainJson.bool(json.get("parameters"), what + ".parameters");
+		ret.parameterTypes = PlainJson.bool(json.get("parameterTypes"), what + ".parameterTypes");
+		ret.parameterNames = PlainJson.bool(json.get("parameterNames"), what + ".parameterNames");
+		ret.parameterValues = PlainJson.bool(json.get("parameterValues"), what + ".parameterValues");
+		ret.line = PlainJson.bool(json.get("line"), what + ".line");
+		ret.module = PlainJson.bool(json.get("module"), what + ".module");
+		ret.includeAll = PlainJson.bool(json.get("includeAll"), what + ".includeAll");
 		return ret;
 	}
 

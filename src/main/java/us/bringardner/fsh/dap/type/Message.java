@@ -4,14 +4,14 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import us.bringardner.fsh.dap.protocol.JsonFields;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValue;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.JsonConvertible;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * A structured message object. Used to return errors from requests.
  */
-public class Message implements JsonValue {
+public class Message implements JsonConvertible {
 
 	/**
 	 * Unique (within a debug adapter implementation) identifier for the message. The purpose of these error IDs is to help extension authors that have the requirement that every user visible error message needs a corresponding error number, so that users or customer support can find information about the specific error more easily.
@@ -108,13 +108,13 @@ public class Message implements JsonValue {
 	@Override
 	public Object toJson() {
 		Map<String, Object> json = new LinkedHashMap<>();
-		JsonValues.put(json, "id", id);
-		JsonValues.put(json, "format", format);
-		JsonValues.put(json, "variables", variables);
-		JsonValues.put(json, "sendTelemetry", sendTelemetry);
-		JsonValues.put(json, "showUser", showUser);
-		JsonValues.put(json, "url", url);
-		JsonValues.put(json, "urlLabel", urlLabel);
+		PlainJson.put(json, "id", id);
+		PlainJson.put(json, "format", format);
+		PlainJson.put(json, "variables", variables);
+		PlainJson.put(json, "sendTelemetry", sendTelemetry);
+		PlainJson.put(json, "showUser", showUser);
+		PlainJson.put(json, "url", url);
+		PlainJson.put(json, "urlLabel", urlLabel);
 		return json;
 	}
 
@@ -123,15 +123,15 @@ public class Message implements JsonValue {
 		if (value == null) {
 			return null;
 		}
-		Map<String, Object> json = JsonValues.object(value, what);
+		Map<String, Object> json = PlainJson.object(value, what);
 		Message ret = new Message();
 		ret.id = JsonFields.readRequiredLong(json.get("id"), what + ".id");
-		ret.format = JsonValues.string(json.get("format"), what + ".format");
-		ret.variables = JsonValues.map(json.get("variables"), what + ".variables", JsonValues::string);
-		ret.sendTelemetry = JsonValues.bool(json.get("sendTelemetry"), what + ".sendTelemetry");
-		ret.showUser = JsonValues.bool(json.get("showUser"), what + ".showUser");
-		ret.url = JsonValues.string(json.get("url"), what + ".url");
-		ret.urlLabel = JsonValues.string(json.get("urlLabel"), what + ".urlLabel");
+		ret.format = PlainJson.string(json.get("format"), what + ".format");
+		ret.variables = PlainJson.map(json.get("variables"), what + ".variables", PlainJson::string);
+		ret.sendTelemetry = PlainJson.bool(json.get("sendTelemetry"), what + ".sendTelemetry");
+		ret.showUser = PlainJson.bool(json.get("showUser"), what + ".showUser");
+		ret.url = PlainJson.string(json.get("url"), what + ".url");
+		ret.urlLabel = PlainJson.string(json.get("urlLabel"), what + ".urlLabel");
 		return ret;
 	}
 

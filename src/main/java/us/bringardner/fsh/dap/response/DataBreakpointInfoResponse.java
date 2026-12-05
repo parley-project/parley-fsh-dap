@@ -4,8 +4,8 @@ import java.util.List;
 import java.util.Map;
 
 import us.bringardner.fsh.dap.base.BaseDapResponse;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * Response to `dataBreakpointInfo` request.
@@ -66,18 +66,18 @@ public class DataBreakpointInfoResponse extends BaseDapResponse {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "dataId", dataId);
-		JsonValues.put(body, "description", description);
-		JsonValues.put(body, "accessTypes", accessTypes);
-		JsonValues.put(body, "canPersist", canPersist);
+		PlainJson.put(body, "dataId", dataId);
+		PlainJson.put(body, "description", description);
+		PlainJson.put(body, "accessTypes", accessTypes);
+		PlainJson.put(body, "canPersist", canPersist);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
-		dataId = JsonValues.any(body.get("dataId"), "body.dataId");
-		description = JsonValues.string(body.get("description"), "body.description");
-		accessTypes = JsonValues.list(body.get("accessTypes"), "body.accessTypes", JsonValues::string);
-		canPersist = JsonValues.bool(body.get("canPersist"), "body.canPersist");
+		dataId = PlainJson.any(body.get("dataId"), "body.dataId");
+		description = PlainJson.string(body.get("description"), "body.description");
+		accessTypes = PlainJson.list(body.get("accessTypes"), "body.accessTypes", PlainJson::string);
+		canPersist = PlainJson.bool(body.get("canPersist"), "body.canPersist");
 	}
 
 	@Override

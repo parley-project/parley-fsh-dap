@@ -4,8 +4,8 @@ import java.util.Map;
 
 import us.bringardner.fsh.dap.base.BaseDapResponse;
 import us.bringardner.fsh.dap.protocol.JsonFields;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * Response to `runInTerminal` request.
@@ -40,8 +40,8 @@ public class RunInTerminalResponse extends BaseDapResponse {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "processId", processId);
-		JsonValues.put(body, "shellProcessId", shellProcessId);
+		PlainJson.put(body, "processId", processId);
+		PlainJson.put(body, "shellProcessId", shellProcessId);
 	}
 
 	@Override

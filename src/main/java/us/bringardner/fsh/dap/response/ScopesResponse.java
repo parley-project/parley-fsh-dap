@@ -5,8 +5,8 @@ import java.util.Map;
 
 import us.bringardner.fsh.dap.base.BaseDapResponse;
 import us.bringardner.fsh.dap.type.Scope;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * Response to `scopes` request.
@@ -28,12 +28,12 @@ public class ScopesResponse extends BaseDapResponse {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "scopes", scopes);
+		PlainJson.put(body, "scopes", scopes);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
-		scopes = JsonValues.list(body.get("scopes"), "body.scopes", Scope::fromJson);
+		scopes = PlainJson.list(body.get("scopes"), "body.scopes", Scope::fromJson);
 	}
 
 	@Override

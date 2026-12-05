@@ -9,8 +9,8 @@ import us.bringardner.fsh.dap.server.DapProcessor;
 import us.bringardner.parley.net.server.ICommandProcessor;
 import us.bringardner.parley.net.server.IRequestContext;
 import java.util.Map;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * The `terminate` request is sent from the client to the debug adapter in order to shut down the debuggee gracefully. Clients should only call this request if the capability `supportsTerminateRequest` is true.
@@ -64,12 +64,12 @@ public class Terminate extends AbstractDapRequest {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "restart", restart);
+		PlainJson.put(body, "restart", restart);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
-		restart = JsonValues.bool(body.get("restart"), "arguments.restart");
+		restart = PlainJson.bool(body.get("restart"), "arguments.restart");
 	}
 
 }

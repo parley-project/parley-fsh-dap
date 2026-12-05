@@ -4,15 +4,15 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import us.bringardner.fsh.dap.protocol.JsonFields;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValue;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.JsonConvertible;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * A `GotoTarget` describes a code location that can be used as a target in the `goto` request.
  * The possible goto targets can be determined via the `gotoTargets` request.
  */
-public class GotoTarget implements JsonValue {
+public class GotoTarget implements JsonConvertible {
 
 	/**
 	 * Unique identifier for a goto target. This is used in the `goto` request.
@@ -108,13 +108,13 @@ public class GotoTarget implements JsonValue {
 	@Override
 	public Object toJson() {
 		Map<String, Object> json = new LinkedHashMap<>();
-		JsonValues.put(json, "id", id);
-		JsonValues.put(json, "label", label);
-		JsonValues.put(json, "line", line);
-		JsonValues.put(json, "column", column);
-		JsonValues.put(json, "endLine", endLine);
-		JsonValues.put(json, "endColumn", endColumn);
-		JsonValues.put(json, "instructionPointerReference", instructionPointerReference);
+		PlainJson.put(json, "id", id);
+		PlainJson.put(json, "label", label);
+		PlainJson.put(json, "line", line);
+		PlainJson.put(json, "column", column);
+		PlainJson.put(json, "endLine", endLine);
+		PlainJson.put(json, "endColumn", endColumn);
+		PlainJson.put(json, "instructionPointerReference", instructionPointerReference);
 		return json;
 	}
 
@@ -123,15 +123,15 @@ public class GotoTarget implements JsonValue {
 		if (value == null) {
 			return null;
 		}
-		Map<String, Object> json = JsonValues.object(value, what);
+		Map<String, Object> json = PlainJson.object(value, what);
 		GotoTarget ret = new GotoTarget();
 		ret.id = JsonFields.readRequiredLong(json.get("id"), what + ".id");
-		ret.label = JsonValues.string(json.get("label"), what + ".label");
+		ret.label = PlainJson.string(json.get("label"), what + ".label");
 		ret.line = JsonFields.readRequiredLong(json.get("line"), what + ".line");
 		ret.column = JsonFields.readLong(json.get("column"), what + ".column");
 		ret.endLine = JsonFields.readLong(json.get("endLine"), what + ".endLine");
 		ret.endColumn = JsonFields.readLong(json.get("endColumn"), what + ".endColumn");
-		ret.instructionPointerReference = JsonValues.string(json.get("instructionPointerReference"), what + ".instructionPointerReference");
+		ret.instructionPointerReference = PlainJson.string(json.get("instructionPointerReference"), what + ".instructionPointerReference");
 		return ret;
 	}
 

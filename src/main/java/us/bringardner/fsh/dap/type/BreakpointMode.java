@@ -4,14 +4,14 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValue;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.JsonConvertible;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * A `BreakpointMode` is provided as a option when setting breakpoints on sources or instructions.
  */
-public class BreakpointMode implements JsonValue {
+public class BreakpointMode implements JsonConvertible {
 
 	/**
 	 * The internal ID of the mode. This value is passed to the `setBreakpoints` request.
@@ -68,10 +68,10 @@ public class BreakpointMode implements JsonValue {
 	@Override
 	public Object toJson() {
 		Map<String, Object> json = new LinkedHashMap<>();
-		JsonValues.put(json, "mode", mode);
-		JsonValues.put(json, "label", label);
-		JsonValues.put(json, "description", description);
-		JsonValues.put(json, "appliesTo", appliesTo);
+		PlainJson.put(json, "mode", mode);
+		PlainJson.put(json, "label", label);
+		PlainJson.put(json, "description", description);
+		PlainJson.put(json, "appliesTo", appliesTo);
 		return json;
 	}
 
@@ -80,12 +80,12 @@ public class BreakpointMode implements JsonValue {
 		if (value == null) {
 			return null;
 		}
-		Map<String, Object> json = JsonValues.object(value, what);
+		Map<String, Object> json = PlainJson.object(value, what);
 		BreakpointMode ret = new BreakpointMode();
-		ret.mode = JsonValues.string(json.get("mode"), what + ".mode");
-		ret.label = JsonValues.string(json.get("label"), what + ".label");
-		ret.description = JsonValues.string(json.get("description"), what + ".description");
-		ret.appliesTo = JsonValues.list(json.get("appliesTo"), what + ".appliesTo", JsonValues::string);
+		ret.mode = PlainJson.string(json.get("mode"), what + ".mode");
+		ret.label = PlainJson.string(json.get("label"), what + ".label");
+		ret.description = PlainJson.string(json.get("description"), what + ".description");
+		ret.appliesTo = PlainJson.list(json.get("appliesTo"), what + ".appliesTo", PlainJson::string);
 		return ret;
 	}
 

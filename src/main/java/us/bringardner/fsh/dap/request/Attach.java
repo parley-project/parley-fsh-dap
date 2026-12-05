@@ -13,8 +13,8 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * The `attach` request is sent from the client to the debug adapter to attach to a debuggee that is already running.
@@ -107,7 +107,7 @@ public class Attach extends AbstractDapRequest {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "__restart", restart);
+		PlainJson.put(body, "__restart", restart);
 		if (additionalProperties != null) {
 			for (Map.Entry<String, Object> e : additionalProperties.entrySet()) {
 				body.putIfAbsent(e.getKey(), e.getValue());
@@ -117,7 +117,7 @@ public class Attach extends AbstractDapRequest {
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
-		restart = JsonValues.any(body.get("__restart"), "arguments.__restart");
+		restart = PlainJson.any(body.get("__restart"), "arguments.__restart");
 		Map<String, Object> extra = new LinkedHashMap<>(body);
 		KNOWN.forEach(extra::remove);
 		additionalProperties = extra.isEmpty() ? null : extra;

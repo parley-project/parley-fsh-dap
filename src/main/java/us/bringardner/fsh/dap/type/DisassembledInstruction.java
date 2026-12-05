@@ -4,14 +4,14 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import us.bringardner.fsh.dap.protocol.JsonFields;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValue;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.JsonConvertible;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * Represents a single disassembled instruction.
  */
-public class DisassembledInstruction implements JsonValue {
+public class DisassembledInstruction implements JsonConvertible {
 
 	/**
 	 * The address of the instruction. Treated as a hex value if prefixed with `0x`, or as a decimal value otherwise.
@@ -150,16 +150,16 @@ public class DisassembledInstruction implements JsonValue {
 	@Override
 	public Object toJson() {
 		Map<String, Object> json = new LinkedHashMap<>();
-		JsonValues.put(json, "address", address);
-		JsonValues.put(json, "instructionBytes", instructionBytes);
-		JsonValues.put(json, "instruction", instruction);
-		JsonValues.put(json, "symbol", symbol);
-		JsonValues.put(json, "location", location);
-		JsonValues.put(json, "line", line);
-		JsonValues.put(json, "column", column);
-		JsonValues.put(json, "endLine", endLine);
-		JsonValues.put(json, "endColumn", endColumn);
-		JsonValues.put(json, "presentationHint", presentationHint);
+		PlainJson.put(json, "address", address);
+		PlainJson.put(json, "instructionBytes", instructionBytes);
+		PlainJson.put(json, "instruction", instruction);
+		PlainJson.put(json, "symbol", symbol);
+		PlainJson.put(json, "location", location);
+		PlainJson.put(json, "line", line);
+		PlainJson.put(json, "column", column);
+		PlainJson.put(json, "endLine", endLine);
+		PlainJson.put(json, "endColumn", endColumn);
+		PlainJson.put(json, "presentationHint", presentationHint);
 		return json;
 	}
 
@@ -168,18 +168,18 @@ public class DisassembledInstruction implements JsonValue {
 		if (value == null) {
 			return null;
 		}
-		Map<String, Object> json = JsonValues.object(value, what);
+		Map<String, Object> json = PlainJson.object(value, what);
 		DisassembledInstruction ret = new DisassembledInstruction();
-		ret.address = JsonValues.string(json.get("address"), what + ".address");
-		ret.instructionBytes = JsonValues.string(json.get("instructionBytes"), what + ".instructionBytes");
-		ret.instruction = JsonValues.string(json.get("instruction"), what + ".instruction");
-		ret.symbol = JsonValues.string(json.get("symbol"), what + ".symbol");
+		ret.address = PlainJson.string(json.get("address"), what + ".address");
+		ret.instructionBytes = PlainJson.string(json.get("instructionBytes"), what + ".instructionBytes");
+		ret.instruction = PlainJson.string(json.get("instruction"), what + ".instruction");
+		ret.symbol = PlainJson.string(json.get("symbol"), what + ".symbol");
 		ret.location = Source.fromJson(json.get("location"), what + ".location");
 		ret.line = JsonFields.readLong(json.get("line"), what + ".line");
 		ret.column = JsonFields.readLong(json.get("column"), what + ".column");
 		ret.endLine = JsonFields.readLong(json.get("endLine"), what + ".endLine");
 		ret.endColumn = JsonFields.readLong(json.get("endColumn"), what + ".endColumn");
-		ret.presentationHint = JsonValues.string(json.get("presentationHint"), what + ".presentationHint");
+		ret.presentationHint = PlainJson.string(json.get("presentationHint"), what + ".presentationHint");
 		return ret;
 	}
 

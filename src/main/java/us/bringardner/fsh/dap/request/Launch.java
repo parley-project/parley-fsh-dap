@@ -14,8 +14,8 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * This launch request is sent from the client to the debug adapter to start the debuggee with or without debugging (if `noDebug` is true).
@@ -115,8 +115,8 @@ public class Launch extends AbstractDapRequest {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "noDebug", noDebug);
-		JsonValues.put(body, "__restart", restart);
+		PlainJson.put(body, "noDebug", noDebug);
+		PlainJson.put(body, "__restart", restart);
 		if (additionalProperties != null) {
 			for (Map.Entry<String, Object> e : additionalProperties.entrySet()) {
 				body.putIfAbsent(e.getKey(), e.getValue());
@@ -126,8 +126,8 @@ public class Launch extends AbstractDapRequest {
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
-		noDebug = JsonValues.bool(body.get("noDebug"), "arguments.noDebug");
-		restart = JsonValues.any(body.get("__restart"), "arguments.__restart");
+		noDebug = PlainJson.bool(body.get("noDebug"), "arguments.noDebug");
+		restart = PlainJson.any(body.get("__restart"), "arguments.__restart");
 		Map<String, Object> extra = new LinkedHashMap<>(body);
 		KNOWN.forEach(extra::remove);
 		additionalProperties = extra.isEmpty() ? null : extra;

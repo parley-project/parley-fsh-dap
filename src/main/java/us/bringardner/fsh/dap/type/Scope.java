@@ -4,14 +4,14 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import us.bringardner.fsh.dap.protocol.JsonFields;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValue;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.JsonConvertible;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * A `Scope` is a named container for variables. Optionally a scope can map to a source or a range within a source.
  */
-public class Scope implements JsonValue {
+public class Scope implements JsonConvertible {
 
 	/**
 	 * Name of the scope such as 'Arguments', 'Locals', or 'Registers'. This string is shown in the UI as is and can be translated.
@@ -161,17 +161,17 @@ public class Scope implements JsonValue {
 	@Override
 	public Object toJson() {
 		Map<String, Object> json = new LinkedHashMap<>();
-		JsonValues.put(json, "name", name);
-		JsonValues.put(json, "presentationHint", presentationHint);
-		JsonValues.put(json, "variablesReference", variablesReference);
-		JsonValues.put(json, "namedVariables", namedVariables);
-		JsonValues.put(json, "indexedVariables", indexedVariables);
-		JsonValues.put(json, "expensive", expensive);
-		JsonValues.put(json, "source", source);
-		JsonValues.put(json, "line", line);
-		JsonValues.put(json, "column", column);
-		JsonValues.put(json, "endLine", endLine);
-		JsonValues.put(json, "endColumn", endColumn);
+		PlainJson.put(json, "name", name);
+		PlainJson.put(json, "presentationHint", presentationHint);
+		PlainJson.put(json, "variablesReference", variablesReference);
+		PlainJson.put(json, "namedVariables", namedVariables);
+		PlainJson.put(json, "indexedVariables", indexedVariables);
+		PlainJson.put(json, "expensive", expensive);
+		PlainJson.put(json, "source", source);
+		PlainJson.put(json, "line", line);
+		PlainJson.put(json, "column", column);
+		PlainJson.put(json, "endLine", endLine);
+		PlainJson.put(json, "endColumn", endColumn);
 		return json;
 	}
 
@@ -180,10 +180,10 @@ public class Scope implements JsonValue {
 		if (value == null) {
 			return null;
 		}
-		Map<String, Object> json = JsonValues.object(value, what);
+		Map<String, Object> json = PlainJson.object(value, what);
 		Scope ret = new Scope();
-		ret.name = JsonValues.string(json.get("name"), what + ".name");
-		ret.presentationHint = JsonValues.string(json.get("presentationHint"), what + ".presentationHint");
+		ret.name = PlainJson.string(json.get("name"), what + ".name");
+		ret.presentationHint = PlainJson.string(json.get("presentationHint"), what + ".presentationHint");
 		ret.variablesReference = JsonFields.readRequiredLong(json.get("variablesReference"), what + ".variablesReference");
 		ret.namedVariables = JsonFields.readLong(json.get("namedVariables"), what + ".namedVariables");
 		ret.indexedVariables = JsonFields.readLong(json.get("indexedVariables"), what + ".indexedVariables");

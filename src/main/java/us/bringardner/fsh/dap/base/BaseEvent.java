@@ -4,8 +4,8 @@ import java.util.Map;
 
 import us.bringardner.fsh.dap.protocol.DAP;
 import us.bringardner.fsh.dap.protocol.Event;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * Base class for all DAP events. An event is a protocol message of type
@@ -36,12 +36,12 @@ public class BaseEvent extends BaseMessage implements Event {
 
 	@Override
 	protected void writeHeader(Map<String, Object> json) {
-		JsonValues.put(json, "event", event);
+		PlainJson.put(json, "event", event);
 	}
 
 	@Override
 	protected void readHeader(Map<String, Object> json) throws JsonException {
-		String value = JsonValues.string(json.get("event"), "event");
+		String value = PlainJson.string(json.get("event"), "event");
 		if (value != null) {
 			event = value;
 		}

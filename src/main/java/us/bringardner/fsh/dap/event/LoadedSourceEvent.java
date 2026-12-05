@@ -4,8 +4,8 @@ import java.util.Map;
 
 import us.bringardner.fsh.dap.base.BaseEvent;
 import us.bringardner.fsh.dap.type.Source;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * The event indicates that some source has been added, changed, or removed from the set of all loaded sources.
@@ -47,13 +47,13 @@ public class LoadedSourceEvent extends BaseEvent {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "reason", reason);
-		JsonValues.put(body, "source", source);
+		PlainJson.put(body, "reason", reason);
+		PlainJson.put(body, "source", source);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
-		reason = JsonValues.string(body.get("reason"), "body.reason");
+		reason = PlainJson.string(body.get("reason"), "body.reason");
 		source = Source.fromJson(body.get("source"), "body.source");
 	}
 

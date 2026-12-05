@@ -4,14 +4,14 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValue;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.JsonConvertible;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * Detailed information about an exception that has occurred.
  */
-public class ExceptionDetails implements JsonValue {
+public class ExceptionDetails implements JsonConvertible {
 
 	/**
 	 * Message contained in the exception.
@@ -94,12 +94,12 @@ public class ExceptionDetails implements JsonValue {
 	@Override
 	public Object toJson() {
 		Map<String, Object> json = new LinkedHashMap<>();
-		JsonValues.put(json, "message", message);
-		JsonValues.put(json, "typeName", typeName);
-		JsonValues.put(json, "fullTypeName", fullTypeName);
-		JsonValues.put(json, "evaluateName", evaluateName);
-		JsonValues.put(json, "stackTrace", stackTrace);
-		JsonValues.put(json, "innerException", innerException);
+		PlainJson.put(json, "message", message);
+		PlainJson.put(json, "typeName", typeName);
+		PlainJson.put(json, "fullTypeName", fullTypeName);
+		PlainJson.put(json, "evaluateName", evaluateName);
+		PlainJson.put(json, "stackTrace", stackTrace);
+		PlainJson.put(json, "innerException", innerException);
 		return json;
 	}
 
@@ -108,14 +108,14 @@ public class ExceptionDetails implements JsonValue {
 		if (value == null) {
 			return null;
 		}
-		Map<String, Object> json = JsonValues.object(value, what);
+		Map<String, Object> json = PlainJson.object(value, what);
 		ExceptionDetails ret = new ExceptionDetails();
-		ret.message = JsonValues.string(json.get("message"), what + ".message");
-		ret.typeName = JsonValues.string(json.get("typeName"), what + ".typeName");
-		ret.fullTypeName = JsonValues.string(json.get("fullTypeName"), what + ".fullTypeName");
-		ret.evaluateName = JsonValues.string(json.get("evaluateName"), what + ".evaluateName");
-		ret.stackTrace = JsonValues.string(json.get("stackTrace"), what + ".stackTrace");
-		ret.innerException = JsonValues.list(json.get("innerException"), what + ".innerException", ExceptionDetails::fromJson);
+		ret.message = PlainJson.string(json.get("message"), what + ".message");
+		ret.typeName = PlainJson.string(json.get("typeName"), what + ".typeName");
+		ret.fullTypeName = PlainJson.string(json.get("fullTypeName"), what + ".fullTypeName");
+		ret.evaluateName = PlainJson.string(json.get("evaluateName"), what + ".evaluateName");
+		ret.stackTrace = PlainJson.string(json.get("stackTrace"), what + ".stackTrace");
+		ret.innerException = PlainJson.list(json.get("innerException"), what + ".innerException", ExceptionDetails::fromJson);
 		return ret;
 	}
 

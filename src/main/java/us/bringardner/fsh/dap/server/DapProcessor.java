@@ -9,8 +9,8 @@ import us.bringardner.fsh.dap.base.BaseMessage;
 import us.bringardner.fsh.dap.request.Initialize;
 import us.bringardner.fsh.dap.response.ErrorResponse;
 import us.bringardner.fsh.dap.type.Message;
-import us.bringardner.parley.dap.json.Json;
-import us.bringardner.parley.dap.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
+import us.bringardner.parley.json.JsonException;
 import us.bringardner.parley.net.server.AbstractCommandProcessor;
 import us.bringardner.parley.net.server.ICommand;
 import us.bringardner.parley.net.server.ICommandFactory;
@@ -59,7 +59,7 @@ public class DapProcessor extends AbstractCommandProcessor implements DebuggeePe
 		lock.lock();
 		try {
 			message.setSeq(lastSeq.incrementAndGet());
-			reply(Json.write(message));
+			reply(PlainJson.write(message));
 		} finally {
 			lock.unlock();
 		}
@@ -232,7 +232,7 @@ public class DapProcessor extends AbstractCommandProcessor implements DebuggeePe
 		requestSeq = 0;
 		requestCommand = "";
 		try {
-			Map<String, Object> json = Json.parseObject(context.getCommandLine());
+			Map<String, Object> json = PlainJson.parseObject(context.getCommandLine());
 			Object seq = json.get("seq");
 			if( seq instanceof Number ) {
 				requestSeq = ((Number) seq).longValue();

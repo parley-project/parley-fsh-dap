@@ -6,8 +6,8 @@ import java.util.Map;
 import us.bringardner.fsh.dap.protocol.DAP.Type;
 import us.bringardner.fsh.dap.protocol.JsonFields;
 import us.bringardner.fsh.dap.protocol.ProtocolMessage;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * Common state of every DAP message: the sequence number and the message type.
@@ -75,7 +75,7 @@ public abstract class BaseMessage implements ProtocolMessage {
 	public Object toJson() {
 		Map<String, Object> json = new LinkedHashMap<>();
 		json.put("seq", seq);
-		JsonValues.put(json, "type", type == null ? null : type.name());
+		PlainJson.put(json, "type", type == null ? null : type.name());
 		writeHeader(json);
 		Map<String, Object> body = new LinkedHashMap<>();
 		writeBody(body);
@@ -91,7 +91,7 @@ public abstract class BaseMessage implements ProtocolMessage {
 		if (value != null) {
 			seq = value;
 		}
-		String text = JsonValues.string(json.get("type"), "type");
+		String text = PlainJson.string(json.get("type"), "type");
 		if (text != null) {
 			try {
 				type = Type.valueOf(text);
@@ -102,7 +102,7 @@ public abstract class BaseMessage implements ProtocolMessage {
 		readHeader(json);
 		Object body = json.get(bodyName());
 		if (body != null) {
-			readBody(JsonValues.object(body, bodyName()));
+			readBody(PlainJson.object(body, bodyName()));
 		}
 	}
 

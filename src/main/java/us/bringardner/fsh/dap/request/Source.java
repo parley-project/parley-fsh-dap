@@ -11,8 +11,8 @@ import us.bringardner.parley.net.server.ICommandProcessor;
 import us.bringardner.parley.net.server.IRequestContext;
 import java.util.Map;
 import us.bringardner.fsh.dap.protocol.JsonFields;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * The request retrieves the source code for a given source reference.
@@ -84,8 +84,8 @@ public class Source extends AbstractDapRequest {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "source", source);
-		JsonValues.put(body, "sourceReference", sourceReference);
+		PlainJson.put(body, "source", source);
+		PlainJson.put(body, "sourceReference", sourceReference);
 	}
 
 	@Override

@@ -4,8 +4,8 @@ import java.util.Map;
 
 import us.bringardner.fsh.dap.base.BaseEvent;
 import us.bringardner.fsh.dap.protocol.JsonFields;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * This event indicates that some memory range has been updated. It should only be sent if the corresponding capability `supportsMemoryEvent` is true.
@@ -62,14 +62,14 @@ public class MemoryEvent extends BaseEvent {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "memoryReference", memoryReference);
-		JsonValues.put(body, "offset", offset);
-		JsonValues.put(body, "count", count);
+		PlainJson.put(body, "memoryReference", memoryReference);
+		PlainJson.put(body, "offset", offset);
+		PlainJson.put(body, "count", count);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
-		memoryReference = JsonValues.string(body.get("memoryReference"), "body.memoryReference");
+		memoryReference = PlainJson.string(body.get("memoryReference"), "body.memoryReference");
 		offset = JsonFields.readRequiredLong(body.get("offset"), "body.offset");
 		count = JsonFields.readRequiredLong(body.get("count"), "body.count");
 	}

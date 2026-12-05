@@ -11,8 +11,8 @@ import java.util.List;
 import java.util.Map;
 import us.bringardner.fsh.dap.type.ExceptionFilterOptions;
 import us.bringardner.fsh.dap.type.ExceptionOptions;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * The request configures the debugger's response to thrown exceptions. Each of the `filters`, `filterOptions`, and `exceptionOptions` in the request are independent configurations to a debug adapter indicating a kind of exception to catch. An exception thrown in a program should result in a `stopped` event from the debug adapter (with reason `exception`) if any of the configured filters match.
@@ -92,16 +92,16 @@ public class SetExceptionBreakpoints extends AbstractDapRequest {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "filters", filters);
-		JsonValues.put(body, "filterOptions", filterOptions);
-		JsonValues.put(body, "exceptionOptions", exceptionOptions);
+		PlainJson.put(body, "filters", filters);
+		PlainJson.put(body, "filterOptions", filterOptions);
+		PlainJson.put(body, "exceptionOptions", exceptionOptions);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
-		filters = JsonValues.list(body.get("filters"), "arguments.filters", JsonValues::string);
-		filterOptions = JsonValues.list(body.get("filterOptions"), "arguments.filterOptions", ExceptionFilterOptions::fromJson);
-		exceptionOptions = JsonValues.list(body.get("exceptionOptions"), "arguments.exceptionOptions", ExceptionOptions::fromJson);
+		filters = PlainJson.list(body.get("filters"), "arguments.filters", PlainJson::string);
+		filterOptions = PlainJson.list(body.get("filterOptions"), "arguments.filterOptions", ExceptionFilterOptions::fromJson);
+		exceptionOptions = PlainJson.list(body.get("exceptionOptions"), "arguments.exceptionOptions", ExceptionOptions::fromJson);
 	}
 
 	@Override

@@ -6,8 +6,8 @@ import us.bringardner.fsh.dap.base.AbstractDapRequest;
 import us.bringardner.parley.net.server.ICommandProcessor;
 import us.bringardner.parley.net.server.IRequestContext;
 import java.util.Map;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * This request is sent from the debug adapter to the client to start a new debug session of the same type as the caller.
@@ -73,16 +73,16 @@ public class StartDebugging extends AbstractDapRequest {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "configuration", configuration);
-		JsonValues.put(body, "outputPresentation", outputPresentation);
-		JsonValues.put(body, "request", request);
+		PlainJson.put(body, "configuration", configuration);
+		PlainJson.put(body, "outputPresentation", outputPresentation);
+		PlainJson.put(body, "request", request);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
-		configuration = JsonValues.object(body.get("configuration"), "arguments.configuration");
-		outputPresentation = JsonValues.string(body.get("outputPresentation"), "arguments.outputPresentation");
-		request = JsonValues.string(body.get("request"), "arguments.request");
+		configuration = PlainJson.object(body.get("configuration"), "arguments.configuration");
+		outputPresentation = PlainJson.string(body.get("outputPresentation"), "arguments.outputPresentation");
+		request = PlainJson.string(body.get("request"), "arguments.request");
 	}
 
 	@Override

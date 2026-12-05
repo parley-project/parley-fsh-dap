@@ -3,14 +3,14 @@ package us.bringardner.fsh.dap.type;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValue;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.JsonConvertible;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * Properties of a data breakpoint passed to the `setDataBreakpoints` request.
  */
-public class DataBreakpoint implements JsonValue {
+public class DataBreakpoint implements JsonConvertible {
 
 	/**
 	 * An id representing the data. This id is returned from the `dataBreakpointInfo` request.
@@ -68,10 +68,10 @@ public class DataBreakpoint implements JsonValue {
 	@Override
 	public Object toJson() {
 		Map<String, Object> json = new LinkedHashMap<>();
-		JsonValues.put(json, "dataId", dataId);
-		JsonValues.put(json, "accessType", accessType);
-		JsonValues.put(json, "condition", condition);
-		JsonValues.put(json, "hitCondition", hitCondition);
+		PlainJson.put(json, "dataId", dataId);
+		PlainJson.put(json, "accessType", accessType);
+		PlainJson.put(json, "condition", condition);
+		PlainJson.put(json, "hitCondition", hitCondition);
 		return json;
 	}
 
@@ -80,12 +80,12 @@ public class DataBreakpoint implements JsonValue {
 		if (value == null) {
 			return null;
 		}
-		Map<String, Object> json = JsonValues.object(value, what);
+		Map<String, Object> json = PlainJson.object(value, what);
 		DataBreakpoint ret = new DataBreakpoint();
-		ret.dataId = JsonValues.string(json.get("dataId"), what + ".dataId");
-		ret.accessType = JsonValues.string(json.get("accessType"), what + ".accessType");
-		ret.condition = JsonValues.string(json.get("condition"), what + ".condition");
-		ret.hitCondition = JsonValues.string(json.get("hitCondition"), what + ".hitCondition");
+		ret.dataId = PlainJson.string(json.get("dataId"), what + ".dataId");
+		ret.accessType = PlainJson.string(json.get("accessType"), what + ".accessType");
+		ret.condition = PlainJson.string(json.get("condition"), what + ".condition");
+		ret.hitCondition = PlainJson.string(json.get("hitCondition"), what + ".hitCondition");
 		return ret;
 	}
 

@@ -4,14 +4,14 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import us.bringardner.fsh.dap.protocol.JsonFields;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValue;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.JsonConvertible;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * Properties of a breakpoint or logpoint passed to the `setBreakpoints` request.
  */
-public class SourceBreakpoint implements JsonValue {
+public class SourceBreakpoint implements JsonConvertible {
 
 	/**
 	 * The source line of the breakpoint or logpoint.
@@ -101,12 +101,12 @@ public class SourceBreakpoint implements JsonValue {
 	@Override
 	public Object toJson() {
 		Map<String, Object> json = new LinkedHashMap<>();
-		JsonValues.put(json, "line", line);
-		JsonValues.put(json, "column", column);
-		JsonValues.put(json, "condition", condition);
-		JsonValues.put(json, "hitCondition", hitCondition);
-		JsonValues.put(json, "logMessage", logMessage);
-		JsonValues.put(json, "mode", mode);
+		PlainJson.put(json, "line", line);
+		PlainJson.put(json, "column", column);
+		PlainJson.put(json, "condition", condition);
+		PlainJson.put(json, "hitCondition", hitCondition);
+		PlainJson.put(json, "logMessage", logMessage);
+		PlainJson.put(json, "mode", mode);
 		return json;
 	}
 
@@ -115,14 +115,14 @@ public class SourceBreakpoint implements JsonValue {
 		if (value == null) {
 			return null;
 		}
-		Map<String, Object> json = JsonValues.object(value, what);
+		Map<String, Object> json = PlainJson.object(value, what);
 		SourceBreakpoint ret = new SourceBreakpoint();
 		ret.line = JsonFields.readRequiredLong(json.get("line"), what + ".line");
 		ret.column = JsonFields.readLong(json.get("column"), what + ".column");
-		ret.condition = JsonValues.string(json.get("condition"), what + ".condition");
-		ret.hitCondition = JsonValues.string(json.get("hitCondition"), what + ".hitCondition");
-		ret.logMessage = JsonValues.string(json.get("logMessage"), what + ".logMessage");
-		ret.mode = JsonValues.string(json.get("mode"), what + ".mode");
+		ret.condition = PlainJson.string(json.get("condition"), what + ".condition");
+		ret.hitCondition = PlainJson.string(json.get("hitCondition"), what + ".hitCondition");
+		ret.logMessage = PlainJson.string(json.get("logMessage"), what + ".logMessage");
+		ret.mode = PlainJson.string(json.get("mode"), what + ".mode");
 		return ret;
 	}
 

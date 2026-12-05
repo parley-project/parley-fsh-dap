@@ -7,8 +7,8 @@ import us.bringardner.parley.net.server.ICommandProcessor;
 import us.bringardner.parley.net.server.IRequestContext;
 import java.util.Map;
 import us.bringardner.fsh.dap.protocol.JsonFields;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * The `cancel` request is used by the client in two situations:
@@ -63,14 +63,14 @@ public class Cancel extends AbstractDapRequest {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "requestId", requestId);
-		JsonValues.put(body, "progressId", progressId);
+		PlainJson.put(body, "requestId", requestId);
+		PlainJson.put(body, "progressId", progressId);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
 		requestId = JsonFields.readLong(body.get("requestId"), "arguments.requestId");
-		progressId = JsonValues.string(body.get("progressId"), "arguments.progressId");
+		progressId = PlainJson.string(body.get("progressId"), "arguments.progressId");
 	}
 
 }

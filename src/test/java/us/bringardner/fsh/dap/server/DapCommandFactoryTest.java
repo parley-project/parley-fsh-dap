@@ -57,7 +57,7 @@ import us.bringardner.fsh.dap.request.TerminateThreads;
 import us.bringardner.fsh.dap.request.Threads;
 import us.bringardner.fsh.dap.request.Variables;
 import us.bringardner.fsh.dap.request.WriteMemory;
-import us.bringardner.parley.dap.json.JsonException;
+import us.bringardner.parley.json.JsonException;
 import us.bringardner.parley.net.server.ICommand;
 import us.bringardner.parley.net.server.IRequestContext;
 

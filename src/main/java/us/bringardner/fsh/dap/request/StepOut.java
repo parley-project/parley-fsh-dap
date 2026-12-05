@@ -10,8 +10,8 @@ import us.bringardner.parley.net.server.ICommandProcessor;
 import us.bringardner.parley.net.server.IRequestContext;
 import java.util.Map;
 import us.bringardner.fsh.dap.protocol.JsonFields;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * The request resumes the given thread to step out (return) from a function/method and allows all other threads to run freely by resuming them.
@@ -87,16 +87,16 @@ public class StepOut extends AbstractDapRequest {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "threadId", threadId);
-		JsonValues.put(body, "singleThread", singleThread);
-		JsonValues.put(body, "granularity", granularity);
+		PlainJson.put(body, "threadId", threadId);
+		PlainJson.put(body, "singleThread", singleThread);
+		PlainJson.put(body, "granularity", granularity);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
 		threadId = JsonFields.readRequiredLong(body.get("threadId"), "arguments.threadId");
-		singleThread = JsonValues.bool(body.get("singleThread"), "arguments.singleThread");
-		granularity = JsonValues.string(body.get("granularity"), "arguments.granularity");
+		singleThread = PlainJson.bool(body.get("singleThread"), "arguments.singleThread");
+		granularity = PlainJson.string(body.get("granularity"), "arguments.granularity");
 	}
 
 	@Override

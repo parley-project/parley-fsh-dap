@@ -5,8 +5,8 @@ import java.util.Map;
 import us.bringardner.fsh.dap.base.BaseDapResponse;
 import us.bringardner.fsh.dap.protocol.JsonFields;
 import us.bringardner.fsh.dap.type.VariablePresentationHint;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * Response to `setExpression` request.
@@ -129,25 +129,25 @@ public class SetExpressionResponse extends BaseDapResponse {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "value", value);
-		JsonValues.put(body, "type", bodyType);
-		JsonValues.put(body, "presentationHint", presentationHint);
-		JsonValues.put(body, "variablesReference", variablesReference);
-		JsonValues.put(body, "namedVariables", namedVariables);
-		JsonValues.put(body, "indexedVariables", indexedVariables);
-		JsonValues.put(body, "memoryReference", memoryReference);
-		JsonValues.put(body, "valueLocationReference", valueLocationReference);
+		PlainJson.put(body, "value", value);
+		PlainJson.put(body, "type", bodyType);
+		PlainJson.put(body, "presentationHint", presentationHint);
+		PlainJson.put(body, "variablesReference", variablesReference);
+		PlainJson.put(body, "namedVariables", namedVariables);
+		PlainJson.put(body, "indexedVariables", indexedVariables);
+		PlainJson.put(body, "memoryReference", memoryReference);
+		PlainJson.put(body, "valueLocationReference", valueLocationReference);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
-		value = JsonValues.string(body.get("value"), "body.value");
-		bodyType = JsonValues.string(body.get("type"), "body.type");
+		value = PlainJson.string(body.get("value"), "body.value");
+		bodyType = PlainJson.string(body.get("type"), "body.type");
 		presentationHint = VariablePresentationHint.fromJson(body.get("presentationHint"), "body.presentationHint");
 		variablesReference = JsonFields.readLong(body.get("variablesReference"), "body.variablesReference");
 		namedVariables = JsonFields.readLong(body.get("namedVariables"), "body.namedVariables");
 		indexedVariables = JsonFields.readLong(body.get("indexedVariables"), "body.indexedVariables");
-		memoryReference = JsonValues.string(body.get("memoryReference"), "body.memoryReference");
+		memoryReference = PlainJson.string(body.get("memoryReference"), "body.memoryReference");
 		valueLocationReference = JsonFields.readLong(body.get("valueLocationReference"), "body.valueLocationReference");
 	}
 

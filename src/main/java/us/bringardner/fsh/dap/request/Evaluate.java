@@ -14,8 +14,8 @@ import java.util.Map;
 import us.bringardner.fsh.dap.protocol.JsonFields;
 import us.bringardner.fsh.dap.type.Source;
 import us.bringardner.fsh.dap.type.ValueFormat;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * Evaluates the given expression in the context of a stack frame.
@@ -161,23 +161,23 @@ public class Evaluate extends AbstractDapRequest {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "expression", expression);
-		JsonValues.put(body, "frameId", frameId);
-		JsonValues.put(body, "line", line);
-		JsonValues.put(body, "column", column);
-		JsonValues.put(body, "source", source);
-		JsonValues.put(body, "context", context);
-		JsonValues.put(body, "format", format);
+		PlainJson.put(body, "expression", expression);
+		PlainJson.put(body, "frameId", frameId);
+		PlainJson.put(body, "line", line);
+		PlainJson.put(body, "column", column);
+		PlainJson.put(body, "source", source);
+		PlainJson.put(body, "context", context);
+		PlainJson.put(body, "format", format);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
-		expression = JsonValues.string(body.get("expression"), "arguments.expression");
+		expression = PlainJson.string(body.get("expression"), "arguments.expression");
 		frameId = JsonFields.readLong(body.get("frameId"), "arguments.frameId");
 		line = JsonFields.readLong(body.get("line"), "arguments.line");
 		column = JsonFields.readLong(body.get("column"), "arguments.column");
 		source = Source.fromJson(body.get("source"), "arguments.source");
-		context = JsonValues.string(body.get("context"), "arguments.context");
+		context = PlainJson.string(body.get("context"), "arguments.context");
 		format = ValueFormat.fromJson(body.get("format"), "arguments.format");
 	}
 

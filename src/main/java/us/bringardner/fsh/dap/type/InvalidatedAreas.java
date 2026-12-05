@@ -24,7 +24,7 @@ public enum InvalidatedAreas {
 		return value;
 	}
 
-	/** The wire value, which is what Json.write writes for an enum. */
+	/** The wire value, which is what PlainJson.write writes for an enum. */
 	@Override
 	public String toString() {
 		return value;

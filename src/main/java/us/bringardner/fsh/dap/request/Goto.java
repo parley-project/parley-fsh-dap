@@ -7,8 +7,8 @@ import us.bringardner.parley.net.server.ICommandProcessor;
 import us.bringardner.parley.net.server.IRequestContext;
 import java.util.Map;
 import us.bringardner.fsh.dap.protocol.JsonFields;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * The request sets the location where the debuggee will continue to run.
@@ -61,8 +61,8 @@ public class Goto extends AbstractDapRequest {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "threadId", threadId);
-		JsonValues.put(body, "targetId", targetId);
+		PlainJson.put(body, "threadId", threadId);
+		PlainJson.put(body, "targetId", targetId);
 	}
 
 	@Override

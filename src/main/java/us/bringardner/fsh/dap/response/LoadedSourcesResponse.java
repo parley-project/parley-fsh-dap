@@ -5,8 +5,8 @@ import java.util.Map;
 
 import us.bringardner.fsh.dap.base.BaseDapResponse;
 import us.bringardner.fsh.dap.type.Source;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * Response to `loadedSources` request.
@@ -28,12 +28,12 @@ public class LoadedSourcesResponse extends BaseDapResponse {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "sources", sources);
+		PlainJson.put(body, "sources", sources);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
-		sources = JsonValues.list(body.get("sources"), "body.sources", Source::fromJson);
+		sources = PlainJson.list(body.get("sources"), "body.sources", Source::fromJson);
 	}
 
 	@Override

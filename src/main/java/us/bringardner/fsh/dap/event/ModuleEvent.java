@@ -4,8 +4,8 @@ import java.util.Map;
 
 import us.bringardner.fsh.dap.base.BaseEvent;
 import us.bringardner.fsh.dap.type.Module;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * The event indicates that some information about a module has changed.
@@ -47,13 +47,13 @@ public class ModuleEvent extends BaseEvent {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "reason", reason);
-		JsonValues.put(body, "module", module);
+		PlainJson.put(body, "reason", reason);
+		PlainJson.put(body, "module", module);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
-		reason = JsonValues.string(body.get("reason"), "body.reason");
+		reason = PlainJson.string(body.get("reason"), "body.reason");
 		module = Module.fromJson(body.get("module"), "body.module");
 	}
 

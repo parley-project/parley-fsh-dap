@@ -13,8 +13,8 @@ import us.bringardner.parley.net.server.IRequestContext;
 import java.util.Map;
 import us.bringardner.fsh.dap.protocol.JsonFields;
 import us.bringardner.fsh.dap.type.ValueFormat;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * Set the variable with the given name in the variable container to a new value. Clients should only call this request if the corresponding capability `supportsSetVariable` is true.
@@ -121,17 +121,17 @@ public class SetVariable extends AbstractDapRequest {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "variablesReference", variablesReference);
-		JsonValues.put(body, "name", argName);
-		JsonValues.put(body, "value", value);
-		JsonValues.put(body, "format", format);
+		PlainJson.put(body, "variablesReference", variablesReference);
+		PlainJson.put(body, "name", argName);
+		PlainJson.put(body, "value", value);
+		PlainJson.put(body, "format", format);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
 		variablesReference = JsonFields.readRequiredLong(body.get("variablesReference"), "arguments.variablesReference");
-		argName = JsonValues.string(body.get("name"), "arguments.name");
-		value = JsonValues.string(body.get("value"), "arguments.value");
+		argName = PlainJson.string(body.get("name"), "arguments.name");
+		value = PlainJson.string(body.get("value"), "arguments.value");
 		format = ValueFormat.fromJson(body.get("format"), "arguments.format");
 	}
 

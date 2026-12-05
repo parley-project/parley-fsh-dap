@@ -5,8 +5,8 @@ import java.util.Map;
 
 import us.bringardner.fsh.dap.base.BaseEvent;
 import us.bringardner.fsh.dap.protocol.JsonFields;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * The event indicates that the execution of the debuggee has stopped due to some condition.
@@ -120,24 +120,24 @@ public class StoppedEvent extends BaseEvent {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "reason", reason);
-		JsonValues.put(body, "description", description);
-		JsonValues.put(body, "threadId", threadId);
-		JsonValues.put(body, "preserveFocusHint", preserveFocusHint);
-		JsonValues.put(body, "text", text);
-		JsonValues.put(body, "allThreadsStopped", allThreadsStopped);
-		JsonValues.put(body, "hitBreakpointIds", hitBreakpointIds);
+		PlainJson.put(body, "reason", reason);
+		PlainJson.put(body, "description", description);
+		PlainJson.put(body, "threadId", threadId);
+		PlainJson.put(body, "preserveFocusHint", preserveFocusHint);
+		PlainJson.put(body, "text", text);
+		PlainJson.put(body, "allThreadsStopped", allThreadsStopped);
+		PlainJson.put(body, "hitBreakpointIds", hitBreakpointIds);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
-		reason = JsonValues.string(body.get("reason"), "body.reason");
-		description = JsonValues.string(body.get("description"), "body.description");
+		reason = PlainJson.string(body.get("reason"), "body.reason");
+		description = PlainJson.string(body.get("description"), "body.description");
 		threadId = JsonFields.readLong(body.get("threadId"), "body.threadId");
-		preserveFocusHint = JsonValues.bool(body.get("preserveFocusHint"), "body.preserveFocusHint");
-		text = JsonValues.string(body.get("text"), "body.text");
-		allThreadsStopped = JsonValues.bool(body.get("allThreadsStopped"), "body.allThreadsStopped");
-		hitBreakpointIds = JsonValues.list(body.get("hitBreakpointIds"), "body.hitBreakpointIds", JsonFields::readLong);
+		preserveFocusHint = PlainJson.bool(body.get("preserveFocusHint"), "body.preserveFocusHint");
+		text = PlainJson.string(body.get("text"), "body.text");
+		allThreadsStopped = PlainJson.bool(body.get("allThreadsStopped"), "body.allThreadsStopped");
+		hitBreakpointIds = PlainJson.list(body.get("hitBreakpointIds"), "body.hitBreakpointIds", JsonFields::readLong);
 	}
 
 	@Override

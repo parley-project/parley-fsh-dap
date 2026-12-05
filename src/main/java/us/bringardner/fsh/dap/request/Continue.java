@@ -10,8 +10,8 @@ import us.bringardner.parley.net.server.ICommandProcessor;
 import us.bringardner.parley.net.server.IRequestContext;
 import java.util.Map;
 import us.bringardner.fsh.dap.protocol.JsonFields;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * The request resumes execution of all threads. If the debug adapter supports single thread execution (see capability `supportsSingleThreadExecutionRequests`), setting the `singleThread` argument to true resumes only the specified thread. If not all threads were resumed, the `allThreadsContinued` attribute of the response should be set to false.
@@ -75,14 +75,14 @@ public class Continue extends AbstractDapRequest {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "threadId", threadId);
-		JsonValues.put(body, "singleThread", singleThread);
+		PlainJson.put(body, "threadId", threadId);
+		PlainJson.put(body, "singleThread", singleThread);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
 		threadId = JsonFields.readRequiredLong(body.get("threadId"), "arguments.threadId");
-		singleThread = JsonValues.bool(body.get("singleThread"), "arguments.singleThread");
+		singleThread = PlainJson.bool(body.get("singleThread"), "arguments.singleThread");
 	}
 
 	@Override

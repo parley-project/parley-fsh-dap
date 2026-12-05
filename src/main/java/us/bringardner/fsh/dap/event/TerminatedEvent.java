@@ -3,8 +3,8 @@ package us.bringardner.fsh.dap.event;
 import java.util.Map;
 
 import us.bringardner.fsh.dap.base.BaseEvent;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * The event indicates that debugging of the debuggee has terminated. This does **not** mean that the debuggee itself has exited.
@@ -34,12 +34,12 @@ public class TerminatedEvent extends BaseEvent {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "restart", restart);
+		PlainJson.put(body, "restart", restart);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
-		restart = JsonValues.any(body.get("restart"), "body.restart");
+		restart = PlainJson.any(body.get("restart"), "body.restart");
 	}
 
 }

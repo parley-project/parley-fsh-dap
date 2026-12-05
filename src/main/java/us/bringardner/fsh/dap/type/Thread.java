@@ -4,14 +4,14 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import us.bringardner.fsh.dap.protocol.JsonFields;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValue;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.JsonConvertible;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * A Thread
  */
-public class Thread implements JsonValue {
+public class Thread implements JsonConvertible {
 
 	/**
 	 * Unique identifier for the thread.
@@ -42,8 +42,8 @@ public class Thread implements JsonValue {
 	@Override
 	public Object toJson() {
 		Map<String, Object> json = new LinkedHashMap<>();
-		JsonValues.put(json, "id", id);
-		JsonValues.put(json, "name", name);
+		PlainJson.put(json, "id", id);
+		PlainJson.put(json, "name", name);
 		return json;
 	}
 
@@ -52,10 +52,10 @@ public class Thread implements JsonValue {
 		if (value == null) {
 			return null;
 		}
-		Map<String, Object> json = JsonValues.object(value, what);
+		Map<String, Object> json = PlainJson.object(value, what);
 		Thread ret = new Thread();
 		ret.id = JsonFields.readRequiredLong(json.get("id"), what + ".id");
-		ret.name = JsonValues.string(json.get("name"), what + ".name");
+		ret.name = PlainJson.string(json.get("name"), what + ".name");
 		return ret;
 	}
 

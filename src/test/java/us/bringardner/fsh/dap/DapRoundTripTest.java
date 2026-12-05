@@ -30,8 +30,8 @@ import us.bringardner.fsh.dap.type.ExceptionBreakpointsFilter;
 import us.bringardner.fsh.dap.type.Source;
 import us.bringardner.fsh.dap.type.SourceBreakpoint;
 import us.bringardner.fsh.dap.type.StackFrame;
-import us.bringardner.parley.dap.json.Json;
-import us.bringardner.parley.dap.json.JsonValue;
+import us.bringardner.parley.json.PlainJson;
+import us.bringardner.parley.json.JsonConvertible;
 
 /**
  * Round trip checks for the DAP data model JSON support (write, parse, read back).
@@ -39,13 +39,13 @@ import us.bringardner.parley.dap.json.JsonValue;
  */
 class DapRoundTripTest {
 
-	private static String write(JsonValue v) {
-		return Json.write(v);
+	private static String write(JsonConvertible v) {
+		return PlainJson.write(v);
 	}
 
 	@SuppressWarnings("unchecked")
 	private static Map<String, Object> obj(String text) throws Exception {
-		return (Map<String, Object>) Json.parse(text);
+		return (Map<String, Object>) PlainJson.parse(text);
 	}
 
 	@Test
@@ -173,7 +173,7 @@ class DapRoundTripTest {
 	void enumWireValue() {
 		assertEquals("method", CompletionItemType.METHOD.toString());
 		assertEquals(CompletionItemType.METHOD, CompletionItemType.fromValue("method"));
-		assertEquals("\"method\"", Json.write(CompletionItemType.METHOD));
+		assertEquals("\"method\"", PlainJson.write(CompletionItemType.METHOD));
 	}
 
 	@Test

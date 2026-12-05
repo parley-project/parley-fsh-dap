@@ -4,14 +4,14 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import us.bringardner.fsh.dap.protocol.JsonFields;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValue;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.JsonConvertible;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * `CompletionItems` are the suggestions returned from the `completions` request.
  */
-public class CompletionItem implements JsonValue {
+public class CompletionItem implements JsonConvertible {
 
 	/**
 	 * The label of this completion item. By default this is also the text that is inserted when selecting this completion.
@@ -133,15 +133,15 @@ public class CompletionItem implements JsonValue {
 	@Override
 	public Object toJson() {
 		Map<String, Object> json = new LinkedHashMap<>();
-		JsonValues.put(json, "label", label);
-		JsonValues.put(json, "text", text);
-		JsonValues.put(json, "sortText", sortText);
-		JsonValues.put(json, "detail", detail);
-		JsonValues.put(json, "type", type);
-		JsonValues.put(json, "start", start);
-		JsonValues.put(json, "length", length);
-		JsonValues.put(json, "selectionStart", selectionStart);
-		JsonValues.put(json, "selectionLength", selectionLength);
+		PlainJson.put(json, "label", label);
+		PlainJson.put(json, "text", text);
+		PlainJson.put(json, "sortText", sortText);
+		PlainJson.put(json, "detail", detail);
+		PlainJson.put(json, "type", type);
+		PlainJson.put(json, "start", start);
+		PlainJson.put(json, "length", length);
+		PlainJson.put(json, "selectionStart", selectionStart);
+		PlainJson.put(json, "selectionLength", selectionLength);
 		return json;
 	}
 
@@ -150,13 +150,13 @@ public class CompletionItem implements JsonValue {
 		if (value == null) {
 			return null;
 		}
-		Map<String, Object> json = JsonValues.object(value, what);
+		Map<String, Object> json = PlainJson.object(value, what);
 		CompletionItem ret = new CompletionItem();
-		ret.label = JsonValues.string(json.get("label"), what + ".label");
-		ret.text = JsonValues.string(json.get("text"), what + ".text");
-		ret.sortText = JsonValues.string(json.get("sortText"), what + ".sortText");
-		ret.detail = JsonValues.string(json.get("detail"), what + ".detail");
-		ret.type = JsonValues.string(json.get("type"), what + ".type");
+		ret.label = PlainJson.string(json.get("label"), what + ".label");
+		ret.text = PlainJson.string(json.get("text"), what + ".text");
+		ret.sortText = PlainJson.string(json.get("sortText"), what + ".sortText");
+		ret.detail = PlainJson.string(json.get("detail"), what + ".detail");
+		ret.type = PlainJson.string(json.get("type"), what + ".type");
 		ret.start = JsonFields.readLong(json.get("start"), what + ".start");
 		ret.length = JsonFields.readLong(json.get("length"), what + ".length");
 		ret.selectionStart = JsonFields.readLong(json.get("selectionStart"), what + ".selectionStart");

@@ -6,8 +6,8 @@ import java.util.Map;
 import us.bringardner.fsh.dap.base.BaseDapResponse;
 import us.bringardner.fsh.dap.protocol.JsonFields;
 import us.bringardner.fsh.dap.type.Module;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * Response to `modules` request.
@@ -42,13 +42,13 @@ public class ModulesResponse extends BaseDapResponse {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "modules", modules);
-		JsonValues.put(body, "totalModules", totalModules);
+		PlainJson.put(body, "modules", modules);
+		PlainJson.put(body, "totalModules", totalModules);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
-		modules = JsonValues.list(body.get("modules"), "body.modules", Module::fromJson);
+		modules = PlainJson.list(body.get("modules"), "body.modules", Module::fromJson);
 		totalModules = JsonFields.readLong(body.get("totalModules"), "body.totalModules");
 	}
 

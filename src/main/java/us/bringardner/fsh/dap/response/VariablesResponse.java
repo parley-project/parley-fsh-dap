@@ -5,8 +5,8 @@ import java.util.Map;
 
 import us.bringardner.fsh.dap.base.BaseDapResponse;
 import us.bringardner.fsh.dap.type.Variable;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * Response to `variables` request.
@@ -28,12 +28,12 @@ public class VariablesResponse extends BaseDapResponse {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "variables", variables);
+		PlainJson.put(body, "variables", variables);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
-		variables = JsonValues.list(body.get("variables"), "body.variables", Variable::fromJson);
+		variables = PlainJson.list(body.get("variables"), "body.variables", Variable::fromJson);
 	}
 
 	@Override

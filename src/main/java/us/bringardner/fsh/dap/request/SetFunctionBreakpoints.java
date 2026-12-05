@@ -8,8 +8,8 @@ import us.bringardner.parley.net.server.IRequestContext;
 import java.util.List;
 import java.util.Map;
 import us.bringardner.fsh.dap.type.FunctionBreakpoint;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * Replaces all existing function breakpoints with new function breakpoints.
@@ -49,12 +49,12 @@ public class SetFunctionBreakpoints extends AbstractDapRequest {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "breakpoints", breakpoints);
+		PlainJson.put(body, "breakpoints", breakpoints);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
-		breakpoints = JsonValues.list(body.get("breakpoints"), "arguments.breakpoints", FunctionBreakpoint::fromJson);
+		breakpoints = PlainJson.list(body.get("breakpoints"), "arguments.breakpoints", FunctionBreakpoint::fromJson);
 	}
 
 	@Override

@@ -2,10 +2,10 @@ package us.bringardner.fsh.dap.protocol;
 
 import java.util.Map;
 
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValue;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.JsonConvertible;
 
-public interface ProtocolMessage extends JsonValue {
+public interface ProtocolMessage extends JsonConvertible {
 	
 		
 	 /**
@@ -25,7 +25,7 @@ public interface ProtocolMessage extends JsonValue {
 
 	/**
 	 * Fill this message from a parsed JSON object (the whole message, as
-	 * returned by Json.parse). Writing is toJson().
+	 * returned by PlainJson.parse). Writing is toJson().
 	 */
 	public void fromJson(Map<String, Object> json) throws JsonException;
 	

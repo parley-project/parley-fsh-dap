@@ -3,14 +3,14 @@ package us.bringardner.fsh.dap.type;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValue;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.JsonConvertible;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * The checksum of an item calculated by the specified algorithm.
  */
-public class Checksum implements JsonValue {
+public class Checksum implements JsonConvertible {
 
 	/**
 	 * The algorithm used to calculate this checksum.
@@ -41,8 +41,8 @@ public class Checksum implements JsonValue {
 	@Override
 	public Object toJson() {
 		Map<String, Object> json = new LinkedHashMap<>();
-		JsonValues.put(json, "algorithm", algorithm);
-		JsonValues.put(json, "checksum", checksum);
+		PlainJson.put(json, "algorithm", algorithm);
+		PlainJson.put(json, "checksum", checksum);
 		return json;
 	}
 
@@ -51,10 +51,10 @@ public class Checksum implements JsonValue {
 		if (value == null) {
 			return null;
 		}
-		Map<String, Object> json = JsonValues.object(value, what);
+		Map<String, Object> json = PlainJson.object(value, what);
 		Checksum ret = new Checksum();
-		ret.algorithm = JsonValues.string(json.get("algorithm"), what + ".algorithm");
-		ret.checksum = JsonValues.string(json.get("checksum"), what + ".checksum");
+		ret.algorithm = PlainJson.string(json.get("algorithm"), what + ".algorithm");
+		ret.checksum = PlainJson.string(json.get("checksum"), what + ".checksum");
 		return ret;
 	}
 

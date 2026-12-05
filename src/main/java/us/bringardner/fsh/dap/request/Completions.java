@@ -13,8 +13,8 @@ import us.bringardner.parley.net.server.ICommandProcessor;
 import us.bringardner.parley.net.server.IRequestContext;
 import java.util.Map;
 import us.bringardner.fsh.dap.protocol.JsonFields;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * Returns a list of possible completions for a given caret position and text.
@@ -114,16 +114,16 @@ public class Completions extends AbstractDapRequest {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "frameId", frameId);
-		JsonValues.put(body, "text", text);
-		JsonValues.put(body, "column", column);
-		JsonValues.put(body, "line", line);
+		PlainJson.put(body, "frameId", frameId);
+		PlainJson.put(body, "text", text);
+		PlainJson.put(body, "column", column);
+		PlainJson.put(body, "line", line);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
 		frameId = JsonFields.readLong(body.get("frameId"), "arguments.frameId");
-		text = JsonValues.string(body.get("text"), "arguments.text");
+		text = PlainJson.string(body.get("text"), "arguments.text");
 		column = JsonFields.readRequiredLong(body.get("column"), "arguments.column");
 		line = JsonFields.readLong(body.get("line"), "arguments.line");
 	}

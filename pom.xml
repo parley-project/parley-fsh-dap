@@ -43,7 +43,20 @@
 	</dependencyManagement>
 
 	<dependencies>
-		<!-- Json, JsonValue, JsonValues, JsonException -->
+		<!-- PlainJson, JsonConvertible, JsonException -->
+		<dependency>
+			<groupId>us.bringardner.parley</groupId>
+			<artifactId>parley-json-api</artifactId>
+			<version>${parley.version}</version>
+		</dependency>
+		<!-- The parser and writer the API finds when it runs -->
+		<dependency>
+			<groupId>us.bringardner.parley</groupId>
+			<artifactId>parley-json</artifactId>
+			<version>${parley.version}</version>
+			<scope>runtime</scope>
+		</dependency>
+		<!-- DapFraming (message framing) -->
 		<dependency>
 			<groupId>us.bringardner.parley</groupId>
 			<artifactId>parley-dap</artifactId>

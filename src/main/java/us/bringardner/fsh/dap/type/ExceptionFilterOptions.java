@@ -3,14 +3,14 @@ package us.bringardner.fsh.dap.type;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValue;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.JsonConvertible;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * An `ExceptionFilterOptions` is used to specify an exception filter together with a condition for the `setExceptionBreakpoints` request.
  */
-public class ExceptionFilterOptions implements JsonValue {
+public class ExceptionFilterOptions implements JsonConvertible {
 
 	/**
 	 * ID of an exception filter returned by the `exceptionBreakpointFilters` capability.
@@ -55,9 +55,9 @@ public class ExceptionFilterOptions implements JsonValue {
 	@Override
 	public Object toJson() {
 		Map<String, Object> json = new LinkedHashMap<>();
-		JsonValues.put(json, "filterId", filterId);
-		JsonValues.put(json, "condition", condition);
-		JsonValues.put(json, "mode", mode);
+		PlainJson.put(json, "filterId", filterId);
+		PlainJson.put(json, "condition", condition);
+		PlainJson.put(json, "mode", mode);
 		return json;
 	}
 
@@ -66,11 +66,11 @@ public class ExceptionFilterOptions implements JsonValue {
 		if (value == null) {
 			return null;
 		}
-		Map<String, Object> json = JsonValues.object(value, what);
+		Map<String, Object> json = PlainJson.object(value, what);
 		ExceptionFilterOptions ret = new ExceptionFilterOptions();
-		ret.filterId = JsonValues.string(json.get("filterId"), what + ".filterId");
-		ret.condition = JsonValues.string(json.get("condition"), what + ".condition");
-		ret.mode = JsonValues.string(json.get("mode"), what + ".mode");
+		ret.filterId = PlainJson.string(json.get("filterId"), what + ".filterId");
+		ret.condition = PlainJson.string(json.get("condition"), what + ".condition");
+		ret.mode = PlainJson.string(json.get("mode"), what + ".mode");
 		return ret;
 	}
 

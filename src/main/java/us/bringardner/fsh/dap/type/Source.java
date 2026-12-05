@@ -5,15 +5,15 @@ import java.util.List;
 import java.util.Map;
 
 import us.bringardner.fsh.dap.protocol.JsonFields;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValue;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.JsonConvertible;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * A `Source` is a descriptor for source code.
  * It is returned from the debug adapter as part of a `StackFrame` and it is used by clients when specifying breakpoints.
  */
-public class Source implements JsonValue {
+public class Source implements JsonConvertible {
 
 	/**
 	 * The short name of the source. Every source returned from the debug adapter has a name.
@@ -128,14 +128,14 @@ public class Source implements JsonValue {
 	@Override
 	public Object toJson() {
 		Map<String, Object> json = new LinkedHashMap<>();
-		JsonValues.put(json, "name", name);
-		JsonValues.put(json, "path", path);
-		JsonValues.put(json, "sourceReference", sourceReference);
-		JsonValues.put(json, "presentationHint", presentationHint);
-		JsonValues.put(json, "origin", origin);
-		JsonValues.put(json, "sources", sources);
-		JsonValues.put(json, "adapterData", adapterData);
-		JsonValues.put(json, "checksums", checksums);
+		PlainJson.put(json, "name", name);
+		PlainJson.put(json, "path", path);
+		PlainJson.put(json, "sourceReference", sourceReference);
+		PlainJson.put(json, "presentationHint", presentationHint);
+		PlainJson.put(json, "origin", origin);
+		PlainJson.put(json, "sources", sources);
+		PlainJson.put(json, "adapterData", adapterData);
+		PlainJson.put(json, "checksums", checksums);
 		return json;
 	}
 
@@ -144,16 +144,16 @@ public class Source implements JsonValue {
 		if (value == null) {
 			return null;
 		}
-		Map<String, Object> json = JsonValues.object(value, what);
+		Map<String, Object> json = PlainJson.object(value, what);
 		Source ret = new Source();
-		ret.name = JsonValues.string(json.get("name"), what + ".name");
-		ret.path = JsonValues.string(json.get("path"), what + ".path");
+		ret.name = PlainJson.string(json.get("name"), what + ".name");
+		ret.path = PlainJson.string(json.get("path"), what + ".path");
 		ret.sourceReference = JsonFields.readLong(json.get("sourceReference"), what + ".sourceReference");
-		ret.presentationHint = JsonValues.string(json.get("presentationHint"), what + ".presentationHint");
-		ret.origin = JsonValues.string(json.get("origin"), what + ".origin");
-		ret.sources = JsonValues.list(json.get("sources"), what + ".sources", Source::fromJson);
-		ret.adapterData = JsonValues.any(json.get("adapterData"), what + ".adapterData");
-		ret.checksums = JsonValues.list(json.get("checksums"), what + ".checksums", Checksum::fromJson);
+		ret.presentationHint = PlainJson.string(json.get("presentationHint"), what + ".presentationHint");
+		ret.origin = PlainJson.string(json.get("origin"), what + ".origin");
+		ret.sources = PlainJson.list(json.get("sources"), what + ".sources", Source::fromJson);
+		ret.adapterData = PlainJson.any(json.get("adapterData"), what + ".adapterData");
+		ret.checksums = PlainJson.list(json.get("checksums"), what + ".checksums", Checksum::fromJson);
 		return ret;
 	}
 

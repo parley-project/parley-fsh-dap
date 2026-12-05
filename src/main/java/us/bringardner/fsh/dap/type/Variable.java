@@ -4,9 +4,9 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import us.bringardner.fsh.dap.protocol.JsonFields;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValue;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.JsonConvertible;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * A Variable is a name/value pair.
@@ -16,7 +16,7 @@ import us.bringardner.parley.dap.json.JsonValues;
  * If the number of named or indexed children is large, the numbers should be returned via the `namedVariables` and `indexedVariables` attributes.
  * The client can use this information to present the children in a paged UI and fetch them in chunks.
  */
-public class Variable implements JsonValue {
+public class Variable implements JsonConvertible {
 
 	/**
 	 * The variable's name.
@@ -177,17 +177,17 @@ public class Variable implements JsonValue {
 	@Override
 	public Object toJson() {
 		Map<String, Object> json = new LinkedHashMap<>();
-		JsonValues.put(json, "name", name);
-		JsonValues.put(json, "value", value);
-		JsonValues.put(json, "type", type);
-		JsonValues.put(json, "presentationHint", presentationHint);
-		JsonValues.put(json, "evaluateName", evaluateName);
-		JsonValues.put(json, "variablesReference", variablesReference);
-		JsonValues.put(json, "namedVariables", namedVariables);
-		JsonValues.put(json, "indexedVariables", indexedVariables);
-		JsonValues.put(json, "memoryReference", memoryReference);
-		JsonValues.put(json, "declarationLocationReference", declarationLocationReference);
-		JsonValues.put(json, "valueLocationReference", valueLocationReference);
+		PlainJson.put(json, "name", name);
+		PlainJson.put(json, "value", value);
+		PlainJson.put(json, "type", type);
+		PlainJson.put(json, "presentationHint", presentationHint);
+		PlainJson.put(json, "evaluateName", evaluateName);
+		PlainJson.put(json, "variablesReference", variablesReference);
+		PlainJson.put(json, "namedVariables", namedVariables);
+		PlainJson.put(json, "indexedVariables", indexedVariables);
+		PlainJson.put(json, "memoryReference", memoryReference);
+		PlainJson.put(json, "declarationLocationReference", declarationLocationReference);
+		PlainJson.put(json, "valueLocationReference", valueLocationReference);
 		return json;
 	}
 
@@ -196,17 +196,17 @@ public class Variable implements JsonValue {
 		if (value == null) {
 			return null;
 		}
-		Map<String, Object> json = JsonValues.object(value, what);
+		Map<String, Object> json = PlainJson.object(value, what);
 		Variable ret = new Variable();
-		ret.name = JsonValues.string(json.get("name"), what + ".name");
-		ret.value = JsonValues.string(json.get("value"), what + ".value");
-		ret.type = JsonValues.string(json.get("type"), what + ".type");
+		ret.name = PlainJson.string(json.get("name"), what + ".name");
+		ret.value = PlainJson.string(json.get("value"), what + ".value");
+		ret.type = PlainJson.string(json.get("type"), what + ".type");
 		ret.presentationHint = VariablePresentationHint.fromJson(json.get("presentationHint"), what + ".presentationHint");
-		ret.evaluateName = JsonValues.string(json.get("evaluateName"), what + ".evaluateName");
+		ret.evaluateName = PlainJson.string(json.get("evaluateName"), what + ".evaluateName");
 		ret.variablesReference = JsonFields.readRequiredLong(json.get("variablesReference"), what + ".variablesReference");
 		ret.namedVariables = JsonFields.readLong(json.get("namedVariables"), what + ".namedVariables");
 		ret.indexedVariables = JsonFields.readLong(json.get("indexedVariables"), what + ".indexedVariables");
-		ret.memoryReference = JsonValues.string(json.get("memoryReference"), what + ".memoryReference");
+		ret.memoryReference = PlainJson.string(json.get("memoryReference"), what + ".memoryReference");
 		ret.declarationLocationReference = JsonFields.readLong(json.get("declarationLocationReference"), what + ".declarationLocationReference");
 		ret.valueLocationReference = JsonFields.readLong(json.get("valueLocationReference"), what + ".valueLocationReference");
 		return ret;

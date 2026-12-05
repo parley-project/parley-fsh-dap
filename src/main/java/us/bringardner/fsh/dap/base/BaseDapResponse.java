@@ -6,8 +6,8 @@ import us.bringardner.fsh.dap.protocol.DAP;
 import us.bringardner.fsh.dap.protocol.JsonFields;
 import us.bringardner.fsh.dap.protocol.Request;
 import us.bringardner.fsh.dap.protocol.Response;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * Base class for all DAP responses. The fields of a subclass are the members
@@ -85,8 +85,8 @@ public class BaseDapResponse extends BaseMessage implements Response {
 	protected void writeHeader(Map<String, Object> json) {
 		json.put("request_seq", requestSeq);
 		json.put("success", success);
-		JsonValues.put(json, "command", command);
-		JsonValues.put(json, "message", message);
+		PlainJson.put(json, "command", command);
+		PlainJson.put(json, "message", message);
 	}
 
 	@Override
@@ -97,8 +97,8 @@ public class BaseDapResponse extends BaseMessage implements Response {
 		}
 		Object ok = json.get("success");
 		success = ok instanceof Boolean && (Boolean) ok;
-		command = JsonValues.string(json.get("command"), "command");
-		message = JsonValues.string(json.get("message"), "message");
+		command = PlainJson.string(json.get("command"), "command");
+		message = PlainJson.string(json.get("message"), "message");
 	}
 
 }

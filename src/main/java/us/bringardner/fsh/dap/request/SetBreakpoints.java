@@ -13,8 +13,8 @@ import java.util.Map;
 import us.bringardner.fsh.dap.type.Source;
 import us.bringardner.fsh.dap.type.SourceBreakpoint;
 import us.bringardner.fsh.dap.protocol.JsonFields;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * Sets multiple breakpoints for a single source and clears all previous breakpoints in that source.
@@ -135,18 +135,18 @@ public class SetBreakpoints extends AbstractDapRequest {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "source", source);
-		JsonValues.put(body, "breakpoints", breakpoints);
-		JsonValues.put(body, "lines", lines);
-		JsonValues.put(body, "sourceModified", sourceModified);
+		PlainJson.put(body, "source", source);
+		PlainJson.put(body, "breakpoints", breakpoints);
+		PlainJson.put(body, "lines", lines);
+		PlainJson.put(body, "sourceModified", sourceModified);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
 		source = Source.fromJson(body.get("source"), "arguments.source");
-		breakpoints = JsonValues.list(body.get("breakpoints"), "arguments.breakpoints", SourceBreakpoint::fromJson);
-		lines = JsonValues.list(body.get("lines"), "arguments.lines", JsonFields::readLong);
-		sourceModified = JsonValues.bool(body.get("sourceModified"), "arguments.sourceModified");
+		breakpoints = PlainJson.list(body.get("breakpoints"), "arguments.breakpoints", SourceBreakpoint::fromJson);
+		lines = PlainJson.list(body.get("lines"), "arguments.lines", JsonFields::readLong);
+		sourceModified = PlainJson.bool(body.get("sourceModified"), "arguments.sourceModified");
 	}
 
 	@Override

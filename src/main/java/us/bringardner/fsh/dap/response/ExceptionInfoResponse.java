@@ -4,8 +4,8 @@ import java.util.Map;
 
 import us.bringardner.fsh.dap.base.BaseDapResponse;
 import us.bringardner.fsh.dap.type.ExceptionDetails;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * Response to `exceptionInfo` request.
@@ -66,17 +66,17 @@ public class ExceptionInfoResponse extends BaseDapResponse {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "exceptionId", exceptionId);
-		JsonValues.put(body, "description", description);
-		JsonValues.put(body, "breakMode", breakMode);
-		JsonValues.put(body, "details", details);
+		PlainJson.put(body, "exceptionId", exceptionId);
+		PlainJson.put(body, "description", description);
+		PlainJson.put(body, "breakMode", breakMode);
+		PlainJson.put(body, "details", details);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
-		exceptionId = JsonValues.string(body.get("exceptionId"), "body.exceptionId");
-		description = JsonValues.string(body.get("description"), "body.description");
-		breakMode = JsonValues.string(body.get("breakMode"), "body.breakMode");
+		exceptionId = PlainJson.string(body.get("exceptionId"), "body.exceptionId");
+		description = PlainJson.string(body.get("description"), "body.description");
+		breakMode = PlainJson.string(body.get("breakMode"), "body.breakMode");
 		details = ExceptionDetails.fromJson(body.get("details"), "body.details");
 	}
 

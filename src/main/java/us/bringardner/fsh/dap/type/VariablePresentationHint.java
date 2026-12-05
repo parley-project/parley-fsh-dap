@@ -4,14 +4,14 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValue;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.JsonConvertible;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * Properties of a variable that can be used to determine how to render the variable in the UI.
  */
-public class VariablePresentationHint implements JsonValue {
+public class VariablePresentationHint implements JsonConvertible {
 
 	/**
 	 * The kind of variable. Before introducing additional values, try to use the listed values.
@@ -70,10 +70,10 @@ public class VariablePresentationHint implements JsonValue {
 	@Override
 	public Object toJson() {
 		Map<String, Object> json = new LinkedHashMap<>();
-		JsonValues.put(json, "kind", kind);
-		JsonValues.put(json, "attributes", attributes);
-		JsonValues.put(json, "visibility", visibility);
-		JsonValues.put(json, "lazy", lazy);
+		PlainJson.put(json, "kind", kind);
+		PlainJson.put(json, "attributes", attributes);
+		PlainJson.put(json, "visibility", visibility);
+		PlainJson.put(json, "lazy", lazy);
 		return json;
 	}
 
@@ -82,12 +82,12 @@ public class VariablePresentationHint implements JsonValue {
 		if (value == null) {
 			return null;
 		}
-		Map<String, Object> json = JsonValues.object(value, what);
+		Map<String, Object> json = PlainJson.object(value, what);
 		VariablePresentationHint ret = new VariablePresentationHint();
-		ret.kind = JsonValues.string(json.get("kind"), what + ".kind");
-		ret.attributes = JsonValues.list(json.get("attributes"), what + ".attributes", JsonValues::string);
-		ret.visibility = JsonValues.string(json.get("visibility"), what + ".visibility");
-		ret.lazy = JsonValues.bool(json.get("lazy"), what + ".lazy");
+		ret.kind = PlainJson.string(json.get("kind"), what + ".kind");
+		ret.attributes = PlainJson.list(json.get("attributes"), what + ".attributes", PlainJson::string);
+		ret.visibility = PlainJson.string(json.get("visibility"), what + ".visibility");
+		ret.lazy = PlainJson.bool(json.get("lazy"), what + ".lazy");
 		return ret;
 	}
 

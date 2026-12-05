@@ -5,8 +5,8 @@ import java.util.Map;
 
 import us.bringardner.fsh.dap.base.BaseDapResponse;
 import us.bringardner.fsh.dap.type.StepInTarget;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * Response to `stepInTargets` request.
@@ -28,12 +28,12 @@ public class StepInTargetsResponse extends BaseDapResponse {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "targets", targets);
+		PlainJson.put(body, "targets", targets);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
-		targets = JsonValues.list(body.get("targets"), "body.targets", StepInTarget::fromJson);
+		targets = PlainJson.list(body.get("targets"), "body.targets", StepInTarget::fromJson);
 	}
 
 	@Override

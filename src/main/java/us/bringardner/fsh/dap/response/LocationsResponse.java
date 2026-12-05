@@ -5,8 +5,8 @@ import java.util.Map;
 import us.bringardner.fsh.dap.base.BaseDapResponse;
 import us.bringardner.fsh.dap.protocol.JsonFields;
 import us.bringardner.fsh.dap.type.Source;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * Response to `locations` request.
@@ -80,11 +80,11 @@ public class LocationsResponse extends BaseDapResponse {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "source", source);
-		JsonValues.put(body, "line", line);
-		JsonValues.put(body, "column", column);
-		JsonValues.put(body, "endLine", endLine);
-		JsonValues.put(body, "endColumn", endColumn);
+		PlainJson.put(body, "source", source);
+		PlainJson.put(body, "line", line);
+		PlainJson.put(body, "column", column);
+		PlainJson.put(body, "endLine", endLine);
+		PlainJson.put(body, "endColumn", endColumn);
 	}
 
 	@Override

@@ -5,8 +5,8 @@ import java.util.Map;
 
 import us.bringardner.fsh.dap.base.BaseEvent;
 import us.bringardner.fsh.dap.protocol.JsonFields;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * This event signals that some state in the debug adapter has changed and requires that the client needs to re-render the data snapshot previously requested.
@@ -63,14 +63,14 @@ public class InvalidatedEvent extends BaseEvent {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "areas", areas);
-		JsonValues.put(body, "threadId", threadId);
-		JsonValues.put(body, "stackFrameId", stackFrameId);
+		PlainJson.put(body, "areas", areas);
+		PlainJson.put(body, "threadId", threadId);
+		PlainJson.put(body, "stackFrameId", stackFrameId);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
-		areas = JsonValues.list(body.get("areas"), "body.areas", JsonValues::string);
+		areas = PlainJson.list(body.get("areas"), "body.areas", PlainJson::string);
 		threadId = JsonFields.readLong(body.get("threadId"), "body.threadId");
 		stackFrameId = JsonFields.readLong(body.get("stackFrameId"), "body.stackFrameId");
 	}

@@ -4,8 +4,8 @@ import java.util.Map;
 
 import us.bringardner.fsh.dap.base.BaseEvent;
 import us.bringardner.fsh.dap.protocol.JsonFields;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * The event signals that a long running operation is about to start and provides additional information for the client to set up a corresponding progress and cancellation UI.
@@ -105,22 +105,22 @@ public class ProgressStartEvent extends BaseEvent {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "progressId", progressId);
-		JsonValues.put(body, "title", title);
-		JsonValues.put(body, "requestId", requestId);
-		JsonValues.put(body, "cancellable", cancellable);
-		JsonValues.put(body, "message", message);
-		JsonValues.put(body, "percentage", percentage);
+		PlainJson.put(body, "progressId", progressId);
+		PlainJson.put(body, "title", title);
+		PlainJson.put(body, "requestId", requestId);
+		PlainJson.put(body, "cancellable", cancellable);
+		PlainJson.put(body, "message", message);
+		PlainJson.put(body, "percentage", percentage);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
-		progressId = JsonValues.string(body.get("progressId"), "body.progressId");
-		title = JsonValues.string(body.get("title"), "body.title");
+		progressId = PlainJson.string(body.get("progressId"), "body.progressId");
+		title = PlainJson.string(body.get("title"), "body.title");
 		requestId = JsonFields.readLong(body.get("requestId"), "body.requestId");
-		cancellable = JsonValues.bool(body.get("cancellable"), "body.cancellable");
-		message = JsonValues.string(body.get("message"), "body.message");
-		percentage = JsonValues.number(body.get("percentage"), "body.percentage");
+		cancellable = PlainJson.bool(body.get("cancellable"), "body.cancellable");
+		message = PlainJson.string(body.get("message"), "body.message");
+		percentage = PlainJson.number(body.get("percentage"), "body.percentage");
 	}
 
 	@Override

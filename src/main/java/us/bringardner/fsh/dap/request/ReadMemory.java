@@ -7,8 +7,8 @@ import us.bringardner.parley.net.server.ICommandProcessor;
 import us.bringardner.parley.net.server.IRequestContext;
 import java.util.Map;
 import us.bringardner.fsh.dap.protocol.JsonFields;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * Reads bytes from memory at the provided location.
@@ -74,14 +74,14 @@ public class ReadMemory extends AbstractDapRequest {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "memoryReference", memoryReference);
-		JsonValues.put(body, "offset", offset);
-		JsonValues.put(body, "count", count);
+		PlainJson.put(body, "memoryReference", memoryReference);
+		PlainJson.put(body, "offset", offset);
+		PlainJson.put(body, "count", count);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
-		memoryReference = JsonValues.string(body.get("memoryReference"), "arguments.memoryReference");
+		memoryReference = PlainJson.string(body.get("memoryReference"), "arguments.memoryReference");
 		offset = JsonFields.readLong(body.get("offset"), "arguments.offset");
 		count = JsonFields.readRequiredLong(body.get("count"), "arguments.count");
 	}

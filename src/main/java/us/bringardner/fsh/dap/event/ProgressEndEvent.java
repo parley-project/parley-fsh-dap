@@ -3,8 +3,8 @@ package us.bringardner.fsh.dap.event;
 import java.util.Map;
 
 import us.bringardner.fsh.dap.base.BaseEvent;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * The event signals the end of the progress reporting with a final message.
@@ -47,14 +47,14 @@ public class ProgressEndEvent extends BaseEvent {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "progressId", progressId);
-		JsonValues.put(body, "message", message);
+		PlainJson.put(body, "progressId", progressId);
+		PlainJson.put(body, "message", message);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
-		progressId = JsonValues.string(body.get("progressId"), "body.progressId");
-		message = JsonValues.string(body.get("message"), "body.message");
+		progressId = PlainJson.string(body.get("progressId"), "body.progressId");
+		message = PlainJson.string(body.get("message"), "body.message");
 	}
 
 	@Override

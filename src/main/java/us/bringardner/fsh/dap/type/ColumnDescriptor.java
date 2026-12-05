@@ -4,16 +4,16 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import us.bringardner.fsh.dap.protocol.JsonFields;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValue;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.JsonConvertible;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * A `ColumnDescriptor` specifies what module attribute to show in a column of the modules view, how to format it,
  * and what the column's label should be.
  * It is only used if the underlying UI actually supports this level of customization.
  */
-public class ColumnDescriptor implements JsonValue {
+public class ColumnDescriptor implements JsonConvertible {
 
 	/**
 	 * Name of the attribute rendered in this column.
@@ -83,11 +83,11 @@ public class ColumnDescriptor implements JsonValue {
 	@Override
 	public Object toJson() {
 		Map<String, Object> json = new LinkedHashMap<>();
-		JsonValues.put(json, "attributeName", attributeName);
-		JsonValues.put(json, "label", label);
-		JsonValues.put(json, "format", format);
-		JsonValues.put(json, "type", type);
-		JsonValues.put(json, "width", width);
+		PlainJson.put(json, "attributeName", attributeName);
+		PlainJson.put(json, "label", label);
+		PlainJson.put(json, "format", format);
+		PlainJson.put(json, "type", type);
+		PlainJson.put(json, "width", width);
 		return json;
 	}
 
@@ -96,12 +96,12 @@ public class ColumnDescriptor implements JsonValue {
 		if (value == null) {
 			return null;
 		}
-		Map<String, Object> json = JsonValues.object(value, what);
+		Map<String, Object> json = PlainJson.object(value, what);
 		ColumnDescriptor ret = new ColumnDescriptor();
-		ret.attributeName = JsonValues.string(json.get("attributeName"), what + ".attributeName");
-		ret.label = JsonValues.string(json.get("label"), what + ".label");
-		ret.format = JsonValues.string(json.get("format"), what + ".format");
-		ret.type = JsonValues.string(json.get("type"), what + ".type");
+		ret.attributeName = PlainJson.string(json.get("attributeName"), what + ".attributeName");
+		ret.label = PlainJson.string(json.get("label"), what + ".label");
+		ret.format = PlainJson.string(json.get("format"), what + ".format");
+		ret.type = PlainJson.string(json.get("type"), what + ".type");
 		ret.width = JsonFields.readLong(json.get("width"), what + ".width");
 		return ret;
 	}

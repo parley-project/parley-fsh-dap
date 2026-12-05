@@ -13,8 +13,8 @@ import us.bringardner.parley.net.server.IRequestContext;
 import java.util.Map;
 import us.bringardner.fsh.dap.protocol.JsonFields;
 import us.bringardner.fsh.dap.type.StackFrameFormat;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * The request returns a stacktrace from the current execution state of a given thread.
@@ -108,10 +108,10 @@ public class StackTrace extends AbstractDapRequest {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "threadId", threadId);
-		JsonValues.put(body, "startFrame", startFrame);
-		JsonValues.put(body, "levels", levels);
-		JsonValues.put(body, "format", format);
+		PlainJson.put(body, "threadId", threadId);
+		PlainJson.put(body, "startFrame", startFrame);
+		PlainJson.put(body, "levels", levels);
+		PlainJson.put(body, "format", format);
 	}
 
 	@Override

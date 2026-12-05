@@ -4,7 +4,7 @@ import java.util.Map;
 
 import us.bringardner.fsh.dap.base.BaseDapResponse;
 import us.bringardner.fsh.dap.type.Capabilities;
-import us.bringardner.parley.dap.json.JsonException;
+import us.bringardner.parley.json.JsonException;
 
 /**
  * The capabilities of this debug adapter.

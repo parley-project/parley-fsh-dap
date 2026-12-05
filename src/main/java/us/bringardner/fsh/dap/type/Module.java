@@ -3,9 +3,9 @@ package us.bringardner.fsh.dap.type;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValue;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.JsonConvertible;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * A Module object represents a row in the modules view.
@@ -16,7 +16,7 @@ import us.bringardner.parley.dap.json.JsonValues;
  * 
  * To avoid an unnecessary proliferation of additional attributes with similar semantics but different names, we recommend to re-use attributes from the 'recommended' list below first, and only introduce new attributes if nothing appropriate could be found.
  */
-public class Module implements JsonValue {
+public class Module implements JsonConvertible {
 
 	/**
 	 * Unique identifier for the module.
@@ -151,16 +151,16 @@ public class Module implements JsonValue {
 	@Override
 	public Object toJson() {
 		Map<String, Object> json = new LinkedHashMap<>();
-		JsonValues.put(json, "id", id);
-		JsonValues.put(json, "name", name);
-		JsonValues.put(json, "path", path);
-		JsonValues.put(json, "isOptimized", isOptimized);
-		JsonValues.put(json, "isUserCode", isUserCode);
-		JsonValues.put(json, "version", version);
-		JsonValues.put(json, "symbolStatus", symbolStatus);
-		JsonValues.put(json, "symbolFilePath", symbolFilePath);
-		JsonValues.put(json, "dateTimeStamp", dateTimeStamp);
-		JsonValues.put(json, "addressRange", addressRange);
+		PlainJson.put(json, "id", id);
+		PlainJson.put(json, "name", name);
+		PlainJson.put(json, "path", path);
+		PlainJson.put(json, "isOptimized", isOptimized);
+		PlainJson.put(json, "isUserCode", isUserCode);
+		PlainJson.put(json, "version", version);
+		PlainJson.put(json, "symbolStatus", symbolStatus);
+		PlainJson.put(json, "symbolFilePath", symbolFilePath);
+		PlainJson.put(json, "dateTimeStamp", dateTimeStamp);
+		PlainJson.put(json, "addressRange", addressRange);
 		return json;
 	}
 
@@ -169,18 +169,18 @@ public class Module implements JsonValue {
 		if (value == null) {
 			return null;
 		}
-		Map<String, Object> json = JsonValues.object(value, what);
+		Map<String, Object> json = PlainJson.object(value, what);
 		Module ret = new Module();
-		ret.id = JsonValues.any(json.get("id"), what + ".id");
-		ret.name = JsonValues.string(json.get("name"), what + ".name");
-		ret.path = JsonValues.string(json.get("path"), what + ".path");
-		ret.isOptimized = JsonValues.bool(json.get("isOptimized"), what + ".isOptimized");
-		ret.isUserCode = JsonValues.bool(json.get("isUserCode"), what + ".isUserCode");
-		ret.version = JsonValues.string(json.get("version"), what + ".version");
-		ret.symbolStatus = JsonValues.string(json.get("symbolStatus"), what + ".symbolStatus");
-		ret.symbolFilePath = JsonValues.string(json.get("symbolFilePath"), what + ".symbolFilePath");
-		ret.dateTimeStamp = JsonValues.string(json.get("dateTimeStamp"), what + ".dateTimeStamp");
-		ret.addressRange = JsonValues.string(json.get("addressRange"), what + ".addressRange");
+		ret.id = PlainJson.any(json.get("id"), what + ".id");
+		ret.name = PlainJson.string(json.get("name"), what + ".name");
+		ret.path = PlainJson.string(json.get("path"), what + ".path");
+		ret.isOptimized = PlainJson.bool(json.get("isOptimized"), what + ".isOptimized");
+		ret.isUserCode = PlainJson.bool(json.get("isUserCode"), what + ".isUserCode");
+		ret.version = PlainJson.string(json.get("version"), what + ".version");
+		ret.symbolStatus = PlainJson.string(json.get("symbolStatus"), what + ".symbolStatus");
+		ret.symbolFilePath = PlainJson.string(json.get("symbolFilePath"), what + ".symbolFilePath");
+		ret.dateTimeStamp = PlainJson.string(json.get("dateTimeStamp"), what + ".dateTimeStamp");
+		ret.addressRange = PlainJson.string(json.get("addressRange"), what + ".addressRange");
 		return ret;
 	}
 

@@ -26,7 +26,7 @@ import us.bringardner.fsh.dap.request.RunInTerminal;
 import us.bringardner.fsh.dap.response.ContinueResponse;
 import us.bringardner.fsh.dap.response.ErrorResponse;
 import us.bringardner.fsh.dap.response.InitializeResponse;
-import us.bringardner.parley.dap.json.JsonException;
+import us.bringardner.parley.json.JsonException;
 
 class DapMessageFactoryTest {
 

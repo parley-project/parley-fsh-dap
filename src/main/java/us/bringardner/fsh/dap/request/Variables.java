@@ -13,8 +13,8 @@ import us.bringardner.parley.net.server.IRequestContext;
 import java.util.Map;
 import us.bringardner.fsh.dap.protocol.JsonFields;
 import us.bringardner.fsh.dap.type.ValueFormat;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * Retrieves all child variables for the given variable reference.
@@ -124,17 +124,17 @@ public class Variables extends AbstractDapRequest {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "variablesReference", variablesReference);
-		JsonValues.put(body, "filter", filter);
-		JsonValues.put(body, "start", start);
-		JsonValues.put(body, "count", count);
-		JsonValues.put(body, "format", format);
+		PlainJson.put(body, "variablesReference", variablesReference);
+		PlainJson.put(body, "filter", filter);
+		PlainJson.put(body, "start", start);
+		PlainJson.put(body, "count", count);
+		PlainJson.put(body, "format", format);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
 		variablesReference = JsonFields.readRequiredLong(body.get("variablesReference"), "arguments.variablesReference");
-		filter = JsonValues.string(body.get("filter"), "arguments.filter");
+		filter = PlainJson.string(body.get("filter"), "arguments.filter");
 		start = JsonFields.readLong(body.get("start"), "arguments.start");
 		count = JsonFields.readLong(body.get("count"), "arguments.count");
 		format = ValueFormat.fromJson(body.get("format"), "arguments.format");

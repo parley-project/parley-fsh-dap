@@ -116,8 +116,8 @@ import us.bringardner.fsh.dap.response.TerminateThreadsResponse;
 import us.bringardner.fsh.dap.response.ThreadsResponse;
 import us.bringardner.fsh.dap.response.VariablesResponse;
 import us.bringardner.fsh.dap.response.WriteMemoryResponse;
-import us.bringardner.parley.dap.json.Json;
-import us.bringardner.parley.dap.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
+import us.bringardner.parley.json.JsonException;
 
 /**
  * Makes the right object for a DAP message from its JSON, for the side that receives responses
@@ -206,7 +206,7 @@ public class DapMessageFactory {
 	 * @throws JsonException if the text is not a JSON object, or is not a DAP message
 	 */
 	public BaseMessage parse(String json) throws JsonException {
-		Map<String, Object> map = Json.parseObject(json);
+		Map<String, Object> map = PlainJson.parseObject(json);
 		Object type = map.get("type");
 		if( "response".equals(type) ) {
 			return response(map);

@@ -11,7 +11,7 @@ import us.bringardner.fsh.dap.response.LoadedSourcesResponse;
 import us.bringardner.fsh.dap.server.DapProcessor;
 import us.bringardner.fsh.dap.server.Debuggee;
 import us.bringardner.fsh.dap.type.Source;
-import us.bringardner.parley.dap.json.JsonException;
+import us.bringardner.parley.json.JsonException;
 import us.bringardner.parley.net.server.ICommandProcessor;
 import us.bringardner.parley.net.server.IRequestContext;
 

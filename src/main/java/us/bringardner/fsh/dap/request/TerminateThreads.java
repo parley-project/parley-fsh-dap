@@ -8,8 +8,8 @@ import us.bringardner.parley.net.server.IRequestContext;
 import java.util.List;
 import java.util.Map;
 import us.bringardner.fsh.dap.protocol.JsonFields;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * The request terminates the threads with the given ids.
@@ -49,12 +49,12 @@ public class TerminateThreads extends AbstractDapRequest {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "threadIds", threadIds);
+		PlainJson.put(body, "threadIds", threadIds);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
-		threadIds = JsonValues.list(body.get("threadIds"), "arguments.threadIds", JsonFields::readLong);
+		threadIds = PlainJson.list(body.get("threadIds"), "arguments.threadIds", JsonFields::readLong);
 	}
 
 	@Override

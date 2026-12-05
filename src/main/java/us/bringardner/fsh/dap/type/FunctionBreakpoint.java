@@ -3,14 +3,14 @@ package us.bringardner.fsh.dap.type;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValue;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.JsonConvertible;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * Properties of a breakpoint passed to the `setFunctionBreakpoints` request.
  */
-public class FunctionBreakpoint implements JsonValue {
+public class FunctionBreakpoint implements JsonConvertible {
 
 	/**
 	 * The name of the function.
@@ -57,9 +57,9 @@ public class FunctionBreakpoint implements JsonValue {
 	@Override
 	public Object toJson() {
 		Map<String, Object> json = new LinkedHashMap<>();
-		JsonValues.put(json, "name", name);
-		JsonValues.put(json, "condition", condition);
-		JsonValues.put(json, "hitCondition", hitCondition);
+		PlainJson.put(json, "name", name);
+		PlainJson.put(json, "condition", condition);
+		PlainJson.put(json, "hitCondition", hitCondition);
 		return json;
 	}
 
@@ -68,11 +68,11 @@ public class FunctionBreakpoint implements JsonValue {
 		if (value == null) {
 			return null;
 		}
-		Map<String, Object> json = JsonValues.object(value, what);
+		Map<String, Object> json = PlainJson.object(value, what);
 		FunctionBreakpoint ret = new FunctionBreakpoint();
-		ret.name = JsonValues.string(json.get("name"), what + ".name");
-		ret.condition = JsonValues.string(json.get("condition"), what + ".condition");
-		ret.hitCondition = JsonValues.string(json.get("hitCondition"), what + ".hitCondition");
+		ret.name = PlainJson.string(json.get("name"), what + ".name");
+		ret.condition = PlainJson.string(json.get("condition"), what + ".condition");
+		ret.hitCondition = PlainJson.string(json.get("hitCondition"), what + ".hitCondition");
 		return ret;
 	}
 

@@ -31,7 +31,7 @@ import us.bringardner.fsh.dap.response.ErrorResponse;
 import us.bringardner.fsh.dap.response.InitializeResponse;
 import us.bringardner.fsh.dap.response.RunInTerminalResponse;
 import us.bringardner.parley.dap.DapFraming;
-import us.bringardner.parley.dap.json.Json;
+import us.bringardner.parley.json.PlainJson;
 
 /** The client against a scripted adapter: the test plays the adapter on the other end of a real connection. */
 class DapClientTest {
@@ -74,7 +74,7 @@ class DapClientTest {
 	private Map<String, Object> adapterReads() throws IOException {
 		String json = DapFraming.read(fromClient);
 		assertNotNull(json, "the client closed the connection");
-		return (Map<String, Object>) Json.parseObject(json);
+		return (Map<String, Object>) PlainJson.parseObject(json);
 	}
 
 	private void adapterSends(String json) throws IOException {

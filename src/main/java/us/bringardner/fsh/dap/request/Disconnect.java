@@ -9,8 +9,8 @@ import us.bringardner.fsh.dap.response.DisconnectResponse;
 import us.bringardner.parley.net.server.ICommandProcessor;
 import us.bringardner.parley.net.server.IRequestContext;
 import java.util.Map;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * The `disconnect` request asks the debug adapter to disconnect from the debuggee (thus ending the debug session) and then to shut down itself (the debug adapter).
@@ -103,16 +103,16 @@ public class Disconnect extends AbstractDapRequest {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "restart", restart);
-		JsonValues.put(body, "terminateDebuggee", terminateDebuggee);
-		JsonValues.put(body, "suspendDebuggee", suspendDebuggee);
+		PlainJson.put(body, "restart", restart);
+		PlainJson.put(body, "terminateDebuggee", terminateDebuggee);
+		PlainJson.put(body, "suspendDebuggee", suspendDebuggee);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
-		restart = JsonValues.bool(body.get("restart"), "arguments.restart");
-		terminateDebuggee = JsonValues.bool(body.get("terminateDebuggee"), "arguments.terminateDebuggee");
-		suspendDebuggee = JsonValues.bool(body.get("suspendDebuggee"), "arguments.suspendDebuggee");
+		restart = PlainJson.bool(body.get("restart"), "arguments.restart");
+		terminateDebuggee = PlainJson.bool(body.get("terminateDebuggee"), "arguments.terminateDebuggee");
+		suspendDebuggee = PlainJson.bool(body.get("suspendDebuggee"), "arguments.suspendDebuggee");
 	}
 
 }

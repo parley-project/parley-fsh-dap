@@ -15,8 +15,8 @@ import us.bringardner.fsh.dap.base.BaseMessage;
 import us.bringardner.fsh.dap.server.DapFrameCodec;
 import us.bringardner.fsh.dap.response.ErrorResponse;
 import us.bringardner.fsh.dap.type.Message;
-import us.bringardner.parley.dap.json.Json;
-import us.bringardner.parley.dap.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
+import us.bringardner.parley.json.JsonException;
 import us.bringardner.parley.net.client.Client;
 
 /**
@@ -99,7 +99,7 @@ public class DapClient extends Client {
 
 	/** Sends a request or response; the caller has set its seq. */
 	public void send(BaseMessage message) throws IOException {
-		sendRaw(Json.write(message));
+		sendRaw(PlainJson.write(message));
 	}
 
 	/** Sends the text as one message, as it is. For tests of how an adapter answers bad input. */

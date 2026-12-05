@@ -4,14 +4,14 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import us.bringardner.fsh.dap.protocol.JsonFields;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValue;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.JsonConvertible;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * Information about a breakpoint created in `setBreakpoints`, `setFunctionBreakpoints`, `setInstructionBreakpoints`, or `setDataBreakpoints` requests.
  */
-public class Breakpoint implements JsonValue {
+public class Breakpoint implements JsonConvertible {
 
 	/**
 	 * The identifier for the breakpoint. It is needed if breakpoint events are used to update or remove breakpoints.
@@ -165,17 +165,17 @@ public class Breakpoint implements JsonValue {
 	@Override
 	public Object toJson() {
 		Map<String, Object> json = new LinkedHashMap<>();
-		JsonValues.put(json, "id", id);
-		JsonValues.put(json, "verified", verified);
-		JsonValues.put(json, "message", message);
-		JsonValues.put(json, "source", source);
-		JsonValues.put(json, "line", line);
-		JsonValues.put(json, "column", column);
-		JsonValues.put(json, "endLine", endLine);
-		JsonValues.put(json, "endColumn", endColumn);
-		JsonValues.put(json, "instructionReference", instructionReference);
-		JsonValues.put(json, "offset", offset);
-		JsonValues.put(json, "reason", reason);
+		PlainJson.put(json, "id", id);
+		PlainJson.put(json, "verified", verified);
+		PlainJson.put(json, "message", message);
+		PlainJson.put(json, "source", source);
+		PlainJson.put(json, "line", line);
+		PlainJson.put(json, "column", column);
+		PlainJson.put(json, "endLine", endLine);
+		PlainJson.put(json, "endColumn", endColumn);
+		PlainJson.put(json, "instructionReference", instructionReference);
+		PlainJson.put(json, "offset", offset);
+		PlainJson.put(json, "reason", reason);
 		return json;
 	}
 
@@ -184,19 +184,19 @@ public class Breakpoint implements JsonValue {
 		if (value == null) {
 			return null;
 		}
-		Map<String, Object> json = JsonValues.object(value, what);
+		Map<String, Object> json = PlainJson.object(value, what);
 		Breakpoint ret = new Breakpoint();
 		ret.id = JsonFields.readLong(json.get("id"), what + ".id");
 		ret.verified = JsonFields.readRequiredBoolean(json.get("verified"), what + ".verified");
-		ret.message = JsonValues.string(json.get("message"), what + ".message");
+		ret.message = PlainJson.string(json.get("message"), what + ".message");
 		ret.source = Source.fromJson(json.get("source"), what + ".source");
 		ret.line = JsonFields.readLong(json.get("line"), what + ".line");
 		ret.column = JsonFields.readLong(json.get("column"), what + ".column");
 		ret.endLine = JsonFields.readLong(json.get("endLine"), what + ".endLine");
 		ret.endColumn = JsonFields.readLong(json.get("endColumn"), what + ".endColumn");
-		ret.instructionReference = JsonValues.string(json.get("instructionReference"), what + ".instructionReference");
+		ret.instructionReference = PlainJson.string(json.get("instructionReference"), what + ".instructionReference");
 		ret.offset = JsonFields.readLong(json.get("offset"), what + ".offset");
-		ret.reason = JsonValues.string(json.get("reason"), what + ".reason");
+		ret.reason = PlainJson.string(json.get("reason"), what + ".reason");
 		return ret;
 	}
 

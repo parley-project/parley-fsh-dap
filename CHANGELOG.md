@@ -6,6 +6,12 @@ First version: moved from the TestMBean sandbox (branch4). The data model, the a
 breakpoints, stepping, stack, scopes, variables, evaluate, setVariable, source) and `DapClient` /
 `AsyncDapClient`.
 
+### Changed (2026-12-05: parley-json)
+
+- JSON now comes from parley-json-api instead of parley-dap: `PlainJson` replaces parley-dap's `Json` and `JsonValues`,
+  `JsonConvertible` replaces its `JsonValue`, and `JsonException` moved package. parley-dap is still used for `DapFraming`.
+- A `Double` is now written with its decimal point (`5.0`, not `5`). The model uses `Long` for ids and lines, so nothing in it changes.
+
 ### Fixed (2026-12-05: setExpression on fsh's own variables)
 
 - `setExpression` now sets one of fsh's own variables (the environment's, the shell's such as IFS) as well as the script's: it was only

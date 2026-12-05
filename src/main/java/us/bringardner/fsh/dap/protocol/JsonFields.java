@@ -2,10 +2,10 @@ package us.bringardner.fsh.dap.protocol;
 
 import java.math.BigInteger;
 
-import us.bringardner.parley.dap.json.JsonException;
+import us.bringardner.parley.json.JsonException;
 
 /**
- * Readers for the JSON numbers and booleans that JsonValues does not cover:
+ * Readers for the JSON numbers and booleans that PlainJson does not cover:
  * DAP integers are Java long, and a required member must be present.
  */
 public class JsonFields {

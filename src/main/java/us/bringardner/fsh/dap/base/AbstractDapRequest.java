@@ -5,8 +5,8 @@ import java.util.Map;
 import us.bringardner.fsh.dap.server.DapProcessor;
 import us.bringardner.fsh.dap.protocol.DAP;
 import us.bringardner.fsh.dap.protocol.Request;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 import us.bringardner.parley.iam.ParleyPermission;
 import us.bringardner.parley.iam.permission.BasicParleyPermission;
 import us.bringardner.parley.net.server.ICommand;
@@ -55,12 +55,12 @@ public abstract  class AbstractDapRequest extends BaseMessage implements DAP,Req
 
 	@Override
 	protected void writeHeader(Map<String, Object> json) {
-		JsonValues.put(json, "command", command);
+		PlainJson.put(json, "command", command);
 	}
 
 	@Override
 	protected void readHeader(Map<String, Object> json) throws JsonException {
-		String value = JsonValues.string(json.get("command"), "command");
+		String value = PlainJson.string(json.get("command"), "command");
 		if (value != null) {
 			command = value;
 		}

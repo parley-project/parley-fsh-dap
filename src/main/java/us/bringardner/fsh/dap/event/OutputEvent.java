@@ -5,8 +5,8 @@ import java.util.Map;
 import us.bringardner.fsh.dap.base.BaseEvent;
 import us.bringardner.fsh.dap.protocol.JsonFields;
 import us.bringardner.fsh.dap.type.Source;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * The event indicates that the target has produced some output.
@@ -145,27 +145,27 @@ public class OutputEvent extends BaseEvent {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "category", category);
-		JsonValues.put(body, "output", output);
-		JsonValues.put(body, "group", group);
-		JsonValues.put(body, "variablesReference", variablesReference);
-		JsonValues.put(body, "source", source);
-		JsonValues.put(body, "line", line);
-		JsonValues.put(body, "column", column);
-		JsonValues.put(body, "data", data);
-		JsonValues.put(body, "locationReference", locationReference);
+		PlainJson.put(body, "category", category);
+		PlainJson.put(body, "output", output);
+		PlainJson.put(body, "group", group);
+		PlainJson.put(body, "variablesReference", variablesReference);
+		PlainJson.put(body, "source", source);
+		PlainJson.put(body, "line", line);
+		PlainJson.put(body, "column", column);
+		PlainJson.put(body, "data", data);
+		PlainJson.put(body, "locationReference", locationReference);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
-		category = JsonValues.string(body.get("category"), "body.category");
-		output = JsonValues.string(body.get("output"), "body.output");
-		group = JsonValues.string(body.get("group"), "body.group");
+		category = PlainJson.string(body.get("category"), "body.category");
+		output = PlainJson.string(body.get("output"), "body.output");
+		group = PlainJson.string(body.get("group"), "body.group");
 		variablesReference = JsonFields.readLong(body.get("variablesReference"), "body.variablesReference");
 		source = Source.fromJson(body.get("source"), "body.source");
 		line = JsonFields.readLong(body.get("line"), "body.line");
 		column = JsonFields.readLong(body.get("column"), "body.column");
-		data = JsonValues.any(body.get("data"), "body.data");
+		data = PlainJson.any(body.get("data"), "body.data");
 		locationReference = JsonFields.readLong(body.get("locationReference"), "body.locationReference");
 	}
 

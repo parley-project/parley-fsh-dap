@@ -4,8 +4,8 @@ import java.util.Map;
 
 import us.bringardner.fsh.dap.base.BaseEvent;
 import us.bringardner.fsh.dap.protocol.JsonFields;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * The event indicates that the execution of the debuggee has continued.
@@ -49,14 +49,14 @@ public class ContinuedEvent extends BaseEvent {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "threadId", threadId);
-		JsonValues.put(body, "allThreadsContinued", allThreadsContinued);
+		PlainJson.put(body, "threadId", threadId);
+		PlainJson.put(body, "allThreadsContinued", allThreadsContinued);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
 		threadId = JsonFields.readRequiredLong(body.get("threadId"), "body.threadId");
-		allThreadsContinued = JsonValues.bool(body.get("allThreadsContinued"), "body.allThreadsContinued");
+		allThreadsContinued = PlainJson.bool(body.get("allThreadsContinued"), "body.allThreadsContinued");
 	}
 
 	@Override

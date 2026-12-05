@@ -8,8 +8,8 @@ import us.bringardner.parley.net.server.IRequestContext;
 import java.util.Map;
 import us.bringardner.fsh.dap.protocol.JsonFields;
 import us.bringardner.fsh.dap.type.Source;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * This request retrieves the possible goto targets for the specified source location.
@@ -75,9 +75,9 @@ public class GotoTargets extends AbstractDapRequest {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "source", source);
-		JsonValues.put(body, "line", line);
-		JsonValues.put(body, "column", column);
+		PlainJson.put(body, "source", source);
+		PlainJson.put(body, "line", line);
+		PlainJson.put(body, "column", column);
 	}
 
 	@Override

@@ -11,8 +11,8 @@ import java.util.List;
 import us.bringardner.fsh.dap.response.SetDataBreakpointsResponse;
 import java.util.Map;
 import us.bringardner.fsh.dap.type.DataBreakpoint;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * Replaces all existing data breakpoints with new data breakpoints.
@@ -62,12 +62,12 @@ public class SetDataBreakpoints extends AbstractDapRequest {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "breakpoints", breakpoints);
+		PlainJson.put(body, "breakpoints", breakpoints);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
-		breakpoints = JsonValues.list(body.get("breakpoints"), "arguments.breakpoints", DataBreakpoint::fromJson);
+		breakpoints = PlainJson.list(body.get("breakpoints"), "arguments.breakpoints", DataBreakpoint::fromJson);
 	}
 
 	@Override

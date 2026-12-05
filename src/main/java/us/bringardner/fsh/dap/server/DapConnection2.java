@@ -9,7 +9,7 @@ import us.bringardner.parley.net.Connection;
  * A {@link Connection} for DAP's base protocol, on the adapter's side. To the command processor one
  * DAP message is one "line": {@link #readLine()} returns the JSON of the next message (null when
  * the client closed the connection) and {@link #writeLine(String)} sends a JSON message with its
- * header, so a command answers with <code>processor.reply(Json.write(message))</code>.
+ * header, so a command answers with <code>processor.reply(PlainJson.write(message))</code>.
  * <p>
  * The framing, including carrying on with a message after a read time-out, is in
  * {@link DapFrameCodec}.

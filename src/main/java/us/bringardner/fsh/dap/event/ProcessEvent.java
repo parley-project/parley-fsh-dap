@@ -4,8 +4,8 @@ import java.util.Map;
 
 import us.bringardner.fsh.dap.base.BaseEvent;
 import us.bringardner.fsh.dap.protocol.JsonFields;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * The event indicates that the debugger has begun debugging a new process. Either one that it has launched, or one that it has attached to.
@@ -86,19 +86,19 @@ public class ProcessEvent extends BaseEvent {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "name", name);
-		JsonValues.put(body, "systemProcessId", systemProcessId);
-		JsonValues.put(body, "isLocalProcess", isLocalProcess);
-		JsonValues.put(body, "startMethod", startMethod);
-		JsonValues.put(body, "pointerSize", pointerSize);
+		PlainJson.put(body, "name", name);
+		PlainJson.put(body, "systemProcessId", systemProcessId);
+		PlainJson.put(body, "isLocalProcess", isLocalProcess);
+		PlainJson.put(body, "startMethod", startMethod);
+		PlainJson.put(body, "pointerSize", pointerSize);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
-		name = JsonValues.string(body.get("name"), "body.name");
+		name = PlainJson.string(body.get("name"), "body.name");
 		systemProcessId = JsonFields.readLong(body.get("systemProcessId"), "body.systemProcessId");
-		isLocalProcess = JsonValues.bool(body.get("isLocalProcess"), "body.isLocalProcess");
-		startMethod = JsonValues.string(body.get("startMethod"), "body.startMethod");
+		isLocalProcess = PlainJson.bool(body.get("isLocalProcess"), "body.isLocalProcess");
+		startMethod = PlainJson.string(body.get("startMethod"), "body.startMethod");
 		pointerSize = JsonFields.readLong(body.get("pointerSize"), "body.pointerSize");
 	}
 

@@ -7,8 +7,8 @@ import us.bringardner.parley.net.server.ICommandProcessor;
 import us.bringardner.parley.net.server.IRequestContext;
 import java.util.Map;
 import us.bringardner.fsh.dap.protocol.JsonFields;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * Disassembles code stored at the provided location.
@@ -101,20 +101,20 @@ public class Disassemble extends AbstractDapRequest {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "memoryReference", memoryReference);
-		JsonValues.put(body, "offset", offset);
-		JsonValues.put(body, "instructionOffset", instructionOffset);
-		JsonValues.put(body, "instructionCount", instructionCount);
-		JsonValues.put(body, "resolveSymbols", resolveSymbols);
+		PlainJson.put(body, "memoryReference", memoryReference);
+		PlainJson.put(body, "offset", offset);
+		PlainJson.put(body, "instructionOffset", instructionOffset);
+		PlainJson.put(body, "instructionCount", instructionCount);
+		PlainJson.put(body, "resolveSymbols", resolveSymbols);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
-		memoryReference = JsonValues.string(body.get("memoryReference"), "arguments.memoryReference");
+		memoryReference = PlainJson.string(body.get("memoryReference"), "arguments.memoryReference");
 		offset = JsonFields.readLong(body.get("offset"), "arguments.offset");
 		instructionOffset = JsonFields.readLong(body.get("instructionOffset"), "arguments.instructionOffset");
 		instructionCount = JsonFields.readRequiredLong(body.get("instructionCount"), "arguments.instructionCount");
-		resolveSymbols = JsonValues.bool(body.get("resolveSymbols"), "arguments.resolveSymbols");
+		resolveSymbols = PlainJson.bool(body.get("resolveSymbols"), "arguments.resolveSymbols");
 	}
 
 	@Override

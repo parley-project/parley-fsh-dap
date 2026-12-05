@@ -4,14 +4,14 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import us.bringardner.fsh.dap.protocol.JsonFields;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValue;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.JsonConvertible;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * Properties of a breakpoint passed to the `setInstructionBreakpoints` request
  */
-public class InstructionBreakpoint implements JsonValue {
+public class InstructionBreakpoint implements JsonConvertible {
 
 	/**
 	 * The instruction reference of the breakpoint.
@@ -86,11 +86,11 @@ public class InstructionBreakpoint implements JsonValue {
 	@Override
 	public Object toJson() {
 		Map<String, Object> json = new LinkedHashMap<>();
-		JsonValues.put(json, "instructionReference", instructionReference);
-		JsonValues.put(json, "offset", offset);
-		JsonValues.put(json, "condition", condition);
-		JsonValues.put(json, "hitCondition", hitCondition);
-		JsonValues.put(json, "mode", mode);
+		PlainJson.put(json, "instructionReference", instructionReference);
+		PlainJson.put(json, "offset", offset);
+		PlainJson.put(json, "condition", condition);
+		PlainJson.put(json, "hitCondition", hitCondition);
+		PlainJson.put(json, "mode", mode);
 		return json;
 	}
 
@@ -99,13 +99,13 @@ public class InstructionBreakpoint implements JsonValue {
 		if (value == null) {
 			return null;
 		}
-		Map<String, Object> json = JsonValues.object(value, what);
+		Map<String, Object> json = PlainJson.object(value, what);
 		InstructionBreakpoint ret = new InstructionBreakpoint();
-		ret.instructionReference = JsonValues.string(json.get("instructionReference"), what + ".instructionReference");
+		ret.instructionReference = PlainJson.string(json.get("instructionReference"), what + ".instructionReference");
 		ret.offset = JsonFields.readLong(json.get("offset"), what + ".offset");
-		ret.condition = JsonValues.string(json.get("condition"), what + ".condition");
-		ret.hitCondition = JsonValues.string(json.get("hitCondition"), what + ".hitCondition");
-		ret.mode = JsonValues.string(json.get("mode"), what + ".mode");
+		ret.condition = PlainJson.string(json.get("condition"), what + ".condition");
+		ret.hitCondition = PlainJson.string(json.get("hitCondition"), what + ".hitCondition");
+		ret.mode = PlainJson.string(json.get("mode"), what + ".mode");
 		return ret;
 	}
 

@@ -7,7 +7,7 @@ import us.bringardner.fsh.dap.base.AbstractDapRequest;
 import us.bringardner.fsh.dap.response.ConfigurationDoneResponse;
 import us.bringardner.fsh.dap.server.Debuggee;
 import us.bringardner.fsh.dap.server.DapProcessor;
-import us.bringardner.parley.dap.json.JsonException;
+import us.bringardner.parley.json.JsonException;
 import us.bringardner.parley.net.server.ICommandProcessor;
 import us.bringardner.parley.net.server.IRequestContext;
 

@@ -4,14 +4,14 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValue;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.JsonConvertible;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * An `ExceptionOptions` assigns configuration options to a set of exceptions.
  */
-public class ExceptionOptions implements JsonValue {
+public class ExceptionOptions implements JsonConvertible {
 
 	/**
 	 * A path that selects a single or multiple exceptions in a tree. If `path` is missing, the whole tree is selected.
@@ -43,8 +43,8 @@ public class ExceptionOptions implements JsonValue {
 	@Override
 	public Object toJson() {
 		Map<String, Object> json = new LinkedHashMap<>();
-		JsonValues.put(json, "path", path);
-		JsonValues.put(json, "breakMode", breakMode);
+		PlainJson.put(json, "path", path);
+		PlainJson.put(json, "breakMode", breakMode);
 		return json;
 	}
 
@@ -53,10 +53,10 @@ public class ExceptionOptions implements JsonValue {
 		if (value == null) {
 			return null;
 		}
-		Map<String, Object> json = JsonValues.object(value, what);
+		Map<String, Object> json = PlainJson.object(value, what);
 		ExceptionOptions ret = new ExceptionOptions();
-		ret.path = JsonValues.list(json.get("path"), what + ".path", ExceptionPathSegment::fromJson);
-		ret.breakMode = JsonValues.string(json.get("breakMode"), what + ".breakMode");
+		ret.path = PlainJson.list(json.get("path"), what + ".path", ExceptionPathSegment::fromJson);
+		ret.breakMode = PlainJson.string(json.get("breakMode"), what + ".breakMode");
 		return ret;
 	}
 

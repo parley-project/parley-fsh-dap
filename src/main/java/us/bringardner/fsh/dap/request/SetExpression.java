@@ -13,8 +13,8 @@ import us.bringardner.parley.net.server.IRequestContext;
 import java.util.Map;
 import us.bringardner.fsh.dap.protocol.JsonFields;
 import us.bringardner.fsh.dap.type.ValueFormat;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * Evaluates the given `value` expression and assigns it to the `expression` which must be a modifiable l-value.
@@ -115,16 +115,16 @@ public class SetExpression extends AbstractDapRequest {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "expression", expression);
-		JsonValues.put(body, "value", value);
-		JsonValues.put(body, "frameId", frameId);
-		JsonValues.put(body, "format", format);
+		PlainJson.put(body, "expression", expression);
+		PlainJson.put(body, "value", value);
+		PlainJson.put(body, "frameId", frameId);
+		PlainJson.put(body, "format", format);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
-		expression = JsonValues.string(body.get("expression"), "arguments.expression");
-		value = JsonValues.string(body.get("value"), "arguments.value");
+		expression = PlainJson.string(body.get("expression"), "arguments.expression");
+		value = PlainJson.string(body.get("value"), "arguments.value");
 		frameId = JsonFields.readLong(body.get("frameId"), "arguments.frameId");
 		format = ValueFormat.fromJson(body.get("format"), "arguments.format");
 	}

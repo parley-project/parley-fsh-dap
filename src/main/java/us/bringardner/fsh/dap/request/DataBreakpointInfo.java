@@ -11,8 +11,8 @@ import java.util.Map;
 import us.bringardner.fsh.dap.response.DataBreakpointInfoResponse;
 import us.bringardner.fsh.debug.Watchpoint;
 import us.bringardner.fsh.dap.protocol.JsonFields;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * Obtains information on a possible data breakpoint that could be set on an expression or variable.
@@ -153,22 +153,22 @@ public class DataBreakpointInfo extends AbstractDapRequest {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "variablesReference", variablesReference);
-		JsonValues.put(body, "name", argName);
-		JsonValues.put(body, "frameId", frameId);
-		JsonValues.put(body, "bytes", bytes);
-		JsonValues.put(body, "asAddress", asAddress);
-		JsonValues.put(body, "mode", mode);
+		PlainJson.put(body, "variablesReference", variablesReference);
+		PlainJson.put(body, "name", argName);
+		PlainJson.put(body, "frameId", frameId);
+		PlainJson.put(body, "bytes", bytes);
+		PlainJson.put(body, "asAddress", asAddress);
+		PlainJson.put(body, "mode", mode);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
 		variablesReference = JsonFields.readLong(body.get("variablesReference"), "arguments.variablesReference");
-		argName = JsonValues.string(body.get("name"), "arguments.name");
+		argName = PlainJson.string(body.get("name"), "arguments.name");
 		frameId = JsonFields.readLong(body.get("frameId"), "arguments.frameId");
 		bytes = JsonFields.readLong(body.get("bytes"), "arguments.bytes");
-		asAddress = JsonValues.bool(body.get("asAddress"), "arguments.asAddress");
-		mode = JsonValues.string(body.get("mode"), "arguments.mode");
+		asAddress = PlainJson.bool(body.get("asAddress"), "arguments.asAddress");
+		mode = PlainJson.string(body.get("mode"), "arguments.mode");
 	}
 
 	@Override

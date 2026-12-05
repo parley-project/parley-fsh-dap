@@ -4,14 +4,14 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import us.bringardner.fsh.dap.protocol.JsonFields;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValue;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.JsonConvertible;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * Properties of a breakpoint location returned from the `breakpointLocations` request.
  */
-public class BreakpointLocation implements JsonValue {
+public class BreakpointLocation implements JsonConvertible {
 
 	/**
 	 * Start line of breakpoint location.
@@ -68,10 +68,10 @@ public class BreakpointLocation implements JsonValue {
 	@Override
 	public Object toJson() {
 		Map<String, Object> json = new LinkedHashMap<>();
-		JsonValues.put(json, "line", line);
-		JsonValues.put(json, "column", column);
-		JsonValues.put(json, "endLine", endLine);
-		JsonValues.put(json, "endColumn", endColumn);
+		PlainJson.put(json, "line", line);
+		PlainJson.put(json, "column", column);
+		PlainJson.put(json, "endLine", endLine);
+		PlainJson.put(json, "endColumn", endColumn);
 		return json;
 	}
 
@@ -80,7 +80,7 @@ public class BreakpointLocation implements JsonValue {
 		if (value == null) {
 			return null;
 		}
-		Map<String, Object> json = JsonValues.object(value, what);
+		Map<String, Object> json = PlainJson.object(value, what);
 		BreakpointLocation ret = new BreakpointLocation();
 		ret.line = JsonFields.readRequiredLong(json.get("line"), what + ".line");
 		ret.column = JsonFields.readLong(json.get("column"), what + ".column");

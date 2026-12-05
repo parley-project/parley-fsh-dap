@@ -7,8 +7,8 @@ import us.bringardner.parley.net.server.ICommandProcessor;
 import us.bringardner.parley.net.server.IRequestContext;
 import java.util.List;
 import java.util.Map;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * This request is sent from the debug adapter to the client to run a command in a terminal.
@@ -113,22 +113,22 @@ public class RunInTerminal extends AbstractDapRequest {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "kind", kind);
-		JsonValues.put(body, "title", title);
-		JsonValues.put(body, "cwd", cwd);
-		JsonValues.put(body, "args", args);
-		JsonValues.put(body, "env", env);
-		JsonValues.put(body, "argsCanBeInterpretedByShell", argsCanBeInterpretedByShell);
+		PlainJson.put(body, "kind", kind);
+		PlainJson.put(body, "title", title);
+		PlainJson.put(body, "cwd", cwd);
+		PlainJson.put(body, "args", args);
+		PlainJson.put(body, "env", env);
+		PlainJson.put(body, "argsCanBeInterpretedByShell", argsCanBeInterpretedByShell);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
-		kind = JsonValues.string(body.get("kind"), "arguments.kind");
-		title = JsonValues.string(body.get("title"), "arguments.title");
-		cwd = JsonValues.string(body.get("cwd"), "arguments.cwd");
-		args = JsonValues.list(body.get("args"), "arguments.args", JsonValues::string);
-		env = JsonValues.map(body.get("env"), "arguments.env", JsonValues::any);
-		argsCanBeInterpretedByShell = JsonValues.bool(body.get("argsCanBeInterpretedByShell"), "arguments.argsCanBeInterpretedByShell");
+		kind = PlainJson.string(body.get("kind"), "arguments.kind");
+		title = PlainJson.string(body.get("title"), "arguments.title");
+		cwd = PlainJson.string(body.get("cwd"), "arguments.cwd");
+		args = PlainJson.list(body.get("args"), "arguments.args", PlainJson::string);
+		env = PlainJson.map(body.get("env"), "arguments.env", PlainJson::any);
+		argsCanBeInterpretedByShell = PlainJson.bool(body.get("argsCanBeInterpretedByShell"), "arguments.argsCanBeInterpretedByShell");
 	}
 
 	@Override

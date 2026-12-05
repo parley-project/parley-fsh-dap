@@ -7,8 +7,8 @@ import us.bringardner.parley.net.server.ICommandProcessor;
 import us.bringardner.parley.net.server.IRequestContext;
 import java.util.Map;
 import us.bringardner.fsh.dap.protocol.JsonFields;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * Writes bytes to memory at the provided location.
@@ -88,18 +88,18 @@ public class WriteMemory extends AbstractDapRequest {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "memoryReference", memoryReference);
-		JsonValues.put(body, "offset", offset);
-		JsonValues.put(body, "allowPartial", allowPartial);
-		JsonValues.put(body, "data", data);
+		PlainJson.put(body, "memoryReference", memoryReference);
+		PlainJson.put(body, "offset", offset);
+		PlainJson.put(body, "allowPartial", allowPartial);
+		PlainJson.put(body, "data", data);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
-		memoryReference = JsonValues.string(body.get("memoryReference"), "arguments.memoryReference");
+		memoryReference = PlainJson.string(body.get("memoryReference"), "arguments.memoryReference");
 		offset = JsonFields.readLong(body.get("offset"), "arguments.offset");
-		allowPartial = JsonValues.bool(body.get("allowPartial"), "arguments.allowPartial");
-		data = JsonValues.string(body.get("data"), "arguments.data");
+		allowPartial = PlainJson.bool(body.get("allowPartial"), "arguments.allowPartial");
+		data = PlainJson.string(body.get("data"), "arguments.data");
 	}
 
 	@Override

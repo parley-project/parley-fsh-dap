@@ -4,8 +4,8 @@ import java.util.Map;
 
 import us.bringardner.fsh.dap.base.BaseDapResponse;
 import us.bringardner.fsh.dap.protocol.JsonFields;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * Response to `readMemory` request.
@@ -55,16 +55,16 @@ public class ReadMemoryResponse extends BaseDapResponse {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "address", address);
-		JsonValues.put(body, "unreadableBytes", unreadableBytes);
-		JsonValues.put(body, "data", data);
+		PlainJson.put(body, "address", address);
+		PlainJson.put(body, "unreadableBytes", unreadableBytes);
+		PlainJson.put(body, "data", data);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
-		address = JsonValues.string(body.get("address"), "body.address");
+		address = PlainJson.string(body.get("address"), "body.address");
 		unreadableBytes = JsonFields.readLong(body.get("unreadableBytes"), "body.unreadableBytes");
-		data = JsonValues.string(body.get("data"), "body.data");
+		data = PlainJson.string(body.get("data"), "body.data");
 	}
 
 }

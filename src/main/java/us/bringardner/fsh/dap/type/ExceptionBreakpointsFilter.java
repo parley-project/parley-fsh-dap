@@ -3,14 +3,14 @@ package us.bringardner.fsh.dap.type;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValue;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.JsonConvertible;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * An `ExceptionBreakpointsFilter` is shown in the UI as an filter option for configuring how exceptions are dealt with.
  */
-public class ExceptionBreakpointsFilter implements JsonValue {
+public class ExceptionBreakpointsFilter implements JsonConvertible {
 
 	/**
 	 * The internal ID of the filter option. This value is passed to the `setExceptionBreakpoints` request.
@@ -94,12 +94,12 @@ public class ExceptionBreakpointsFilter implements JsonValue {
 	@Override
 	public Object toJson() {
 		Map<String, Object> json = new LinkedHashMap<>();
-		JsonValues.put(json, "filter", filter);
-		JsonValues.put(json, "label", label);
-		JsonValues.put(json, "description", description);
-		JsonValues.put(json, "default", defaultValue);
-		JsonValues.put(json, "supportsCondition", supportsCondition);
-		JsonValues.put(json, "conditionDescription", conditionDescription);
+		PlainJson.put(json, "filter", filter);
+		PlainJson.put(json, "label", label);
+		PlainJson.put(json, "description", description);
+		PlainJson.put(json, "default", defaultValue);
+		PlainJson.put(json, "supportsCondition", supportsCondition);
+		PlainJson.put(json, "conditionDescription", conditionDescription);
 		return json;
 	}
 
@@ -108,14 +108,14 @@ public class ExceptionBreakpointsFilter implements JsonValue {
 		if (value == null) {
 			return null;
 		}
-		Map<String, Object> json = JsonValues.object(value, what);
+		Map<String, Object> json = PlainJson.object(value, what);
 		ExceptionBreakpointsFilter ret = new ExceptionBreakpointsFilter();
-		ret.filter = JsonValues.string(json.get("filter"), what + ".filter");
-		ret.label = JsonValues.string(json.get("label"), what + ".label");
-		ret.description = JsonValues.string(json.get("description"), what + ".description");
-		ret.defaultValue = JsonValues.bool(json.get("default"), what + ".default");
-		ret.supportsCondition = JsonValues.bool(json.get("supportsCondition"), what + ".supportsCondition");
-		ret.conditionDescription = JsonValues.string(json.get("conditionDescription"), what + ".conditionDescription");
+		ret.filter = PlainJson.string(json.get("filter"), what + ".filter");
+		ret.label = PlainJson.string(json.get("label"), what + ".label");
+		ret.description = PlainJson.string(json.get("description"), what + ".description");
+		ret.defaultValue = PlainJson.bool(json.get("default"), what + ".default");
+		ret.supportsCondition = PlainJson.bool(json.get("supportsCondition"), what + ".supportsCondition");
+		ret.conditionDescription = PlainJson.string(json.get("conditionDescription"), what + ".conditionDescription");
 		return ret;
 	}
 

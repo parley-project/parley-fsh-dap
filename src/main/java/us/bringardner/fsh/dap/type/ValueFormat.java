@@ -3,14 +3,14 @@ package us.bringardner.fsh.dap.type;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValue;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.JsonConvertible;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * Provides formatting information for a value.
  */
-public class ValueFormat implements JsonValue {
+public class ValueFormat implements JsonConvertible {
 
 	/**
 	 * Display the value in hex.
@@ -28,7 +28,7 @@ public class ValueFormat implements JsonValue {
 	@Override
 	public Object toJson() {
 		Map<String, Object> json = new LinkedHashMap<>();
-		JsonValues.put(json, "hex", hex);
+		PlainJson.put(json, "hex", hex);
 		return json;
 	}
 
@@ -37,9 +37,9 @@ public class ValueFormat implements JsonValue {
 		if (value == null) {
 			return null;
 		}
-		Map<String, Object> json = JsonValues.object(value, what);
+		Map<String, Object> json = PlainJson.object(value, what);
 		ValueFormat ret = new ValueFormat();
-		ret.hex = JsonValues.bool(json.get("hex"), what + ".hex");
+		ret.hex = PlainJson.bool(json.get("hex"), what + ".hex");
 		return ret;
 	}
 

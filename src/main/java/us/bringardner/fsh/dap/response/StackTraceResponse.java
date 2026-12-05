@@ -6,8 +6,8 @@ import java.util.Map;
 import us.bringardner.fsh.dap.base.BaseDapResponse;
 import us.bringardner.fsh.dap.protocol.JsonFields;
 import us.bringardner.fsh.dap.type.StackFrame;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * Response to `stackTrace` request.
@@ -43,13 +43,13 @@ public class StackTraceResponse extends BaseDapResponse {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "stackFrames", stackFrames);
-		JsonValues.put(body, "totalFrames", totalFrames);
+		PlainJson.put(body, "stackFrames", stackFrames);
+		PlainJson.put(body, "totalFrames", totalFrames);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
-		stackFrames = JsonValues.list(body.get("stackFrames"), "body.stackFrames", StackFrame::fromJson);
+		stackFrames = PlainJson.list(body.get("stackFrames"), "body.stackFrames", StackFrame::fromJson);
 		totalFrames = JsonFields.readLong(body.get("totalFrames"), "body.totalFrames");
 	}
 

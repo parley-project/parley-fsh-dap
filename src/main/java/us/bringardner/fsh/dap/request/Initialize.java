@@ -10,8 +10,8 @@ import us.bringardner.fsh.dap.type.Capabilities;
 import us.bringardner.parley.net.server.ICommandProcessor;
 import us.bringardner.parley.net.server.IRequestContext;
 import java.util.Map;
-import us.bringardner.parley.dap.json.JsonException;
-import us.bringardner.parley.dap.json.JsonValues;
+import us.bringardner.parley.json.JsonException;
+import us.bringardner.parley.json.PlainJson;
 
 /**
  * The `initialize` request is sent as the first request from the client to the debug adapter in order to configure it with client capabilities and to retrieve capabilities from the debug adapter.
@@ -290,44 +290,44 @@ public class Initialize extends AbstractDapRequest {
 
 	@Override
 	protected void writeBody(Map<String, Object> body) {
-		JsonValues.put(body, "clientID", clientID);
-		JsonValues.put(body, "clientName", clientName);
-		JsonValues.put(body, "adapterID", adapterID);
-		JsonValues.put(body, "locale", locale);
-		JsonValues.put(body, "linesStartAt1", linesStartAt1);
-		JsonValues.put(body, "columnsStartAt1", columnsStartAt1);
-		JsonValues.put(body, "pathFormat", pathFormat);
-		JsonValues.put(body, "supportsVariableType", supportsVariableType);
-		JsonValues.put(body, "supportsVariablePaging", supportsVariablePaging);
-		JsonValues.put(body, "supportsRunInTerminalRequest", supportsRunInTerminalRequest);
-		JsonValues.put(body, "supportsMemoryReferences", supportsMemoryReferences);
-		JsonValues.put(body, "supportsProgressReporting", supportsProgressReporting);
-		JsonValues.put(body, "supportsInvalidatedEvent", supportsInvalidatedEvent);
-		JsonValues.put(body, "supportsMemoryEvent", supportsMemoryEvent);
-		JsonValues.put(body, "supportsArgsCanBeInterpretedByShell", supportsArgsCanBeInterpretedByShell);
-		JsonValues.put(body, "supportsStartDebuggingRequest", supportsStartDebuggingRequest);
-		JsonValues.put(body, "supportsANSIStyling", supportsANSIStyling);
+		PlainJson.put(body, "clientID", clientID);
+		PlainJson.put(body, "clientName", clientName);
+		PlainJson.put(body, "adapterID", adapterID);
+		PlainJson.put(body, "locale", locale);
+		PlainJson.put(body, "linesStartAt1", linesStartAt1);
+		PlainJson.put(body, "columnsStartAt1", columnsStartAt1);
+		PlainJson.put(body, "pathFormat", pathFormat);
+		PlainJson.put(body, "supportsVariableType", supportsVariableType);
+		PlainJson.put(body, "supportsVariablePaging", supportsVariablePaging);
+		PlainJson.put(body, "supportsRunInTerminalRequest", supportsRunInTerminalRequest);
+		PlainJson.put(body, "supportsMemoryReferences", supportsMemoryReferences);
+		PlainJson.put(body, "supportsProgressReporting", supportsProgressReporting);
+		PlainJson.put(body, "supportsInvalidatedEvent", supportsInvalidatedEvent);
+		PlainJson.put(body, "supportsMemoryEvent", supportsMemoryEvent);
+		PlainJson.put(body, "supportsArgsCanBeInterpretedByShell", supportsArgsCanBeInterpretedByShell);
+		PlainJson.put(body, "supportsStartDebuggingRequest", supportsStartDebuggingRequest);
+		PlainJson.put(body, "supportsANSIStyling", supportsANSIStyling);
 	}
 
 	@Override
 	protected void readBody(Map<String, Object> body) throws JsonException {
-		clientID = JsonValues.string(body.get("clientID"), "arguments.clientID");
-		clientName = JsonValues.string(body.get("clientName"), "arguments.clientName");
-		adapterID = JsonValues.string(body.get("adapterID"), "arguments.adapterID");
-		locale = JsonValues.string(body.get("locale"), "arguments.locale");
-		linesStartAt1 = JsonValues.bool(body.get("linesStartAt1"), "arguments.linesStartAt1");
-		columnsStartAt1 = JsonValues.bool(body.get("columnsStartAt1"), "arguments.columnsStartAt1");
-		pathFormat = JsonValues.string(body.get("pathFormat"), "arguments.pathFormat");
-		supportsVariableType = JsonValues.bool(body.get("supportsVariableType"), "arguments.supportsVariableType");
-		supportsVariablePaging = JsonValues.bool(body.get("supportsVariablePaging"), "arguments.supportsVariablePaging");
-		supportsRunInTerminalRequest = JsonValues.bool(body.get("supportsRunInTerminalRequest"), "arguments.supportsRunInTerminalRequest");
-		supportsMemoryReferences = JsonValues.bool(body.get("supportsMemoryReferences"), "arguments.supportsMemoryReferences");
-		supportsProgressReporting = JsonValues.bool(body.get("supportsProgressReporting"), "arguments.supportsProgressReporting");
-		supportsInvalidatedEvent = JsonValues.bool(body.get("supportsInvalidatedEvent"), "arguments.supportsInvalidatedEvent");
-		supportsMemoryEvent = JsonValues.bool(body.get("supportsMemoryEvent"), "arguments.supportsMemoryEvent");
-		supportsArgsCanBeInterpretedByShell = JsonValues.bool(body.get("supportsArgsCanBeInterpretedByShell"), "arguments.supportsArgsCanBeInterpretedByShell");
-		supportsStartDebuggingRequest = JsonValues.bool(body.get("supportsStartDebuggingRequest"), "arguments.supportsStartDebuggingRequest");
-		supportsANSIStyling = JsonValues.bool(body.get("supportsANSIStyling"), "arguments.supportsANSIStyling");
+		clientID = PlainJson.string(body.get("clientID"), "arguments.clientID");
+		clientName = PlainJson.string(body.get("clientName"), "arguments.clientName");
+		adapterID = PlainJson.string(body.get("adapterID"), "arguments.adapterID");
+		locale = PlainJson.string(body.get("locale"), "arguments.locale");
+		linesStartAt1 = PlainJson.bool(body.get("linesStartAt1"), "arguments.linesStartAt1");
+		columnsStartAt1 = PlainJson.bool(body.get("columnsStartAt1"), "arguments.columnsStartAt1");
+		pathFormat = PlainJson.string(body.get("pathFormat"), "arguments.pathFormat");
+		supportsVariableType = PlainJson.bool(body.get("supportsVariableType"), "arguments.supportsVariableType");
+		supportsVariablePaging = PlainJson.bool(body.get("supportsVariablePaging"), "arguments.supportsVariablePaging");
+		supportsRunInTerminalRequest = PlainJson.bool(body.get("supportsRunInTerminalRequest"), "arguments.supportsRunInTerminalRequest");
+		supportsMemoryReferences = PlainJson.bool(body.get("supportsMemoryReferences"), "arguments.supportsMemoryReferences");
+		supportsProgressReporting = PlainJson.bool(body.get("supportsProgressReporting"), "arguments.supportsProgressReporting");
+		supportsInvalidatedEvent = PlainJson.bool(body.get("supportsInvalidatedEvent"), "arguments.supportsInvalidatedEvent");
+		supportsMemoryEvent = PlainJson.bool(body.get("supportsMemoryEvent"), "arguments.supportsMemoryEvent");
+		supportsArgsCanBeInterpretedByShell = PlainJson.bool(body.get("supportsArgsCanBeInterpretedByShell"), "arguments.supportsArgsCanBeInterpretedByShell");
+		supportsStartDebuggingRequest = PlainJson.bool(body.get("supportsStartDebuggingRequest"), "arguments.supportsStartDebuggingRequest");
+		supportsANSIStyling = PlainJson.bool(body.get("supportsANSIStyling"), "arguments.supportsANSIStyling");
 	}
 
 	@Override
