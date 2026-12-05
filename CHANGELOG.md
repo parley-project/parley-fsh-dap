@@ -6,6 +6,11 @@ First version: moved from the TestMBean sandbox (branch4). The data model, the a
 breakpoints, stepping, stack, scopes, variables, evaluate, setVariable, source) and `DapClient` /
 `AsyncDapClient`.
 
+### Fixed (2026-12-05: setExpression on fsh's own variables)
+
+- `setExpression` now sets one of fsh's own variables (the environment's, the shell's such as IFS) as well as the script's: it was only
+  looking in the Script scope and said "There is no variable ... there".
+
 ### Added (2026-12-05: the statement Step Into stopped at)
 
 - When Step Into stops at one statement of a line that has several (`x=1; y=2; z=3`), the top stack frame covers just that

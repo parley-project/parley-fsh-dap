@@ -571,6 +571,10 @@ public class StopState {
 			}
 			return variable(script, name, ctx.getVariables().get(name));
 		}
+		// (one of fsh's own, the environment's or the shell's, is in the Shell scope)
+		if( !entries(script).names.contains(name) && entries(new Container(Container.SHELL, null, List.of())).names.contains(name) ) {
+			return setVariable(reference(new Container(Container.SHELL, null, List.of())), name, text);
+		}
 		return setVariable(reference(script), name, text);
 	}
 

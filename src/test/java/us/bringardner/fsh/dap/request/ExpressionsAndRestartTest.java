@@ -75,6 +75,14 @@ class ExpressionsAndRestartTest extends DebugRequestTestBase {
 	}
 
 	@Test
+	void oneOfFshsOwnVariablesIsSetToo() throws IOException {
+		// (IFS is the shell's: in the Shell scope, not the Script's)
+		stopAt("x=1\necho $x\n", 2);
+		assertEquals(":", ok(set("IFS", ":"), SetExpressionResponse.class).getValue());
+		assertEquals(":", value("IFS"));
+	}
+
+	@Test
 	void anElementOfAnArrayIsSet() throws IOException {
 		stopAt("arr=(red green blue)\necho $arr\n", 2);
 		assertEquals("teal", ok(set("arr[1]", "teal"), SetExpressionResponse.class).getValue());
