@@ -12,9 +12,9 @@ import us.bringardner.parley.net.IConnectionFactory;
 import us.bringardner.parley.net.IProcessor;
 import us.bringardner.parley.net.IProcessorFactory;
 import us.bringardner.parley.net.server.PropertiesUserRegistry;
-import us.bringardner.parley.net.server.Server;
+import us.bringardner.parley.net.server.BlockingServer;
 
-public class DapServer extends Server {
+public class DapServer extends BlockingServer {
 	
 	
 	private static final String VERSION = null;
