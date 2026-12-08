@@ -3,10 +3,10 @@ package us.bringardner.fsh.dap.server;
 import java.io.IOException;
 import java.net.Socket;
 
-import us.bringardner.parley.net.SocketConnection;
+import us.bringardner.parley.net.Connection;
 
 /**
- * A {@link SocketConnection} for DAP's base protocol, on the adapter's side. To the command processor one
+ * A {@link Connection} for DAP's base protocol, on the adapter's side. To the command processor one
  * DAP message is one "line": {@link #readLine()} returns the JSON of the next message (null when
  * the client closed the connection) and {@link #writeLine(String)} sends a JSON message with its
  * header, so a command answers with <code>processor.reply(PlainJson.write(message))</code>.
@@ -14,7 +14,7 @@ import us.bringardner.parley.net.SocketConnection;
  * The framing, including carrying on with a message after a read time-out, is in
  * {@link DapFrameCodec}.
  */
-public class DapConnection2 extends SocketConnection {
+public class DapConnection2 extends Connection {
 
 	private final DapFrameCodec codec = new DapFrameCodec();
 
